@@ -1,0 +1,609 @@
+{
+ "enemies": [
+  {
+   "id": "spore",
+   "file": "enemy_spore.png",
+   "name": "影蕈孢子",
+   "note": "云蕈海 / 迷宫底层的小怪",
+   "w": 32,
+   "h": 32,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt"
+   ],
+   "base": 32,
+   "shadow": 9.6
+  },
+  {
+   "id": "shroomwalker",
+   "file": "enemy_shroomwalker.png",
+   "name": "影蕈行者",
+   "note": "云蕈海 · 人形菌人",
+   "w": 40,
+   "h": 36,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt"
+   ],
+   "base": 36,
+   "shadow": 12.0
+  },
+  {
+   "id": "nether",
+   "file": "enemy_nether.png",
+   "name": "奈落魔兵",
+   "note": "魔王军前哨",
+   "w": 36,
+   "h": 40,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt"
+   ],
+   "base": 39,
+   "shadow": 10.8
+  },
+  {
+   "id": "lantern",
+   "file": "enemy_lantern.png",
+   "name": "持灯审判者",
+   "note": "光辉圣教会 · 审判所",
+   "w": 40,
+   "h": 44,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt"
+   ],
+   "base": 43,
+   "shadow": 12.0
+  },
+  {
+   "id": "sentinel",
+   "file": "enemy_sentinel.png",
+   "name": "迷宫石卫",
+   "note": "欧拉迷宫 / 第一文明遗迹",
+   "w": 44,
+   "h": 44,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt"
+   ],
+   "base": 43,
+   "shadow": 13.2
+  },
+  {
+   "id": "rift",
+   "file": "enemy_rift.png",
+   "name": "裂隙之眼",
+   "note": "魔界之门 / 概念维度溢出",
+   "w": 40,
+   "h": 40,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt"
+   ],
+   "base": 40,
+   "shadow": 12.0
+  }
+ ],
+ "bosses": [
+  {
+   "id": "boss_tendril",
+   "file": "boss_tendril.png",
+   "name": "菌王使徒 · 探索者之手",
+   "note": "卷三 影蕈海",
+   "w": 64,
+   "h": 64,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt",
+    "cast"
+   ],
+   "base": 64,
+   "shadow": 19.2
+  },
+  {
+   "id": "boss_labyrinth",
+   "file": "boss_labyrinth.png",
+   "name": "迷宫之主 · 投影",
+   "note": "卷四 迷宫 100 层",
+   "w": 64,
+   "h": 64,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt",
+    "cast"
+   ],
+   "base": 64,
+   "shadow": 19.2
+  },
+  {
+   "id": "boss_gate",
+   "file": "boss_gate.png",
+   "name": "门后之影",
+   "note": "终章 魔界之门前",
+   "w": 72,
+   "h": 72,
+   "frames": [
+    "idleA",
+    "idleB",
+    "hurt",
+    "cast"
+   ],
+   "base": 70,
+   "shadow": 21.6
+  }
+ ],
+ "hero_battle": {
+  "file": "hero_battle.png",
+  "w": 32,
+  "h": 32,
+  "base": 30,
+  "frames": [
+   "idleA",
+   "idleB",
+   "castA",
+   "castB",
+   "slash",
+   "hurt",
+   "guard",
+   "down"
+  ]
+ },
+ "aila_battle": {
+  "file": "aila_battle.png",
+  "w": 32,
+  "h": 32,
+  "base": 30,
+  "frames": [
+   "idleA",
+   "idleB",
+   "cast",
+   "hurt"
+  ]
+ },
+ "aer_battle": {
+  "file": "aer_battle.png",
+  "w": 32,
+  "h": 32,
+  "base": 30,
+  "frames": [
+   "idleA",
+   "idleB",
+   "cast",
+   "hurt"
+  ]
+ },
+ "aff_icons": {
+  "file": "aff_icons.png",
+  "cell": 16,
+  "cols": 5,
+  "rows": 4,
+  "order": [
+   {
+    "s": "露米娜",
+    "c": "#ffe39a",
+    "name": "白昼之星"
+   },
+   {
+    "s": "翁布拉",
+    "c": "#8a6fd0",
+    "name": "夜幕之影"
+   },
+   {
+    "s": "奥雷利安",
+    "c": "#a9c7d8",
+    "name": "时间鼾声"
+   },
+   {
+    "s": "塞勒涅",
+    "c": "#6fd6cf",
+    "name": "潮汐之心"
+   },
+   {
+    "s": "伊格尼斯",
+    "c": "#ff8a3d",
+    "name": "不灭火种"
+   },
+   {
+    "s": "泽菲拉",
+    "c": "#a6d8ff",
+    "name": "风雨歌喉"
+   },
+   {
+    "s": "泰拉",
+    "c": "#9cc06a",
+    "name": "大地脉搏"
+   },
+   {
+    "s": "泰坦尼亚",
+    "c": "#cbb48c",
+    "name": "力之稳定"
+   },
+   {
+    "s": "奈罗",
+    "c": "#b995e0",
+    "name": "轮回一瞥"
+   },
+   {
+    "s": "菲尼克斯",
+    "c": "#ff6a4f",
+    "name": "变革之羽"
+   },
+   {
+    "s": "利维坦",
+    "c": "#4a7fc0",
+    "name": "深渊低语"
+   },
+   {
+    "s": "奎扎尔",
+    "c": "#d6e4ff",
+    "name": "星辰命盘"
+   },
+   {
+    "s": "卡奥斯",
+    "c": "#e06ad8",
+    "name": "混沌可能"
+   },
+   {
+    "s": "世界树之血",
+    "c": "#7ed88f",
+    "name": "世界树之血"
+   },
+   {
+    "s": "龙语聆听",
+    "c": "#e8aa48",
+    "name": "龙语聆听"
+   },
+   {
+    "s": "空白魔纹",
+    "c": "#efebe2",
+    "name": "空白魔纹"
+   },
+   {
+    "s": "信仰容器",
+    "c": "#f2c66d",
+    "name": "信仰容器"
+   },
+   {
+    "s": "英灵共感",
+    "c": "#9fb6cc",
+    "name": "英灵共感"
+   },
+   {
+    "s": "门之适性",
+    "c": "#8a6cff",
+    "name": "门之适性"
+   },
+   {
+    "s": "双魂回响",
+    "c": "#ff8fb0",
+    "name": "双魂回响"
+   }
+  ]
+ },
+ "vfx": {
+  "file": "vfx.png",
+  "cell": 32,
+  "cols": 4,
+  "rows": 4,
+  "frames": [
+   {
+    "i": 0,
+    "n": "slash_a",
+    "use": "重斩弧光（朝右）"
+   },
+   {
+    "i": 1,
+    "n": "slash_b",
+    "use": "轻击弧光（细）"
+   },
+   {
+    "i": 2,
+    "n": "impact",
+    "use": "命中迸裂"
+   },
+   {
+    "i": 3,
+    "n": "ring",
+    "use": "冲击环"
+   },
+   {
+    "i": 4,
+    "n": "mote",
+    "use": "变量光点 / 法术弹"
+   },
+   {
+    "i": 5,
+    "n": "comet",
+    "use": "弹道拖尾（右上飞）"
+   },
+   {
+    "i": 6,
+    "n": "heal",
+    "use": "治疗 / 回复"
+   },
+   {
+    "i": 7,
+    "n": "shield",
+    "use": "护盾 / 守势"
+   },
+   {
+    "i": 8,
+    "n": "dust",
+    "use": "落地尘"
+   },
+   {
+    "i": 9,
+    "n": "prove",
+    "use": "取证 · 笔光"
+   },
+   {
+    "i": 10,
+    "n": "crack",
+    "use": "地面裂纹"
+   },
+   {
+    "i": 11,
+    "n": "rune",
+    "use": "法阵 / 增益"
+   },
+   {
+    "i": 12,
+    "n": "beam",
+    "use": "竖向光柱"
+   },
+   {
+    "i": 13,
+    "n": "spores",
+    "use": "孢子 / 粉尘"
+   },
+   {
+    "i": 14,
+    "n": "mark",
+    "use": "破绽 / 警示「!」"
+   },
+   {
+    "i": 15,
+    "n": "swirl",
+    "use": "溃散漩涡（倒下）"
+   }
+  ]
+ },
+ "ui_commands": {
+  "file": "ui_commands.png",
+  "cell": 16,
+  "items": [
+   "挥击",
+   "亲和术",
+   "取证",
+   "守势",
+   "物品",
+   "逃走"
+  ]
+ },
+ "ui_intent": {
+  "file": "ui_intent.png",
+  "cell": 12,
+  "items": [
+   "攻击",
+   "蓄势",
+   "防御",
+   "诡计"
+  ]
+ },
+ "ui_status": {
+  "file": "ui_status.png",
+  "cell": 12,
+  "items": [
+   "攻升",
+   "防升",
+   "孢子",
+   "灼烧",
+   "迟缓",
+   "破绽"
+  ]
+ },
+ "items": {
+  "file": "items.png",
+  "cell": 12,
+  "items": [
+   "红药",
+   "蓝药",
+   "卷宗",
+   "星图",
+   "钟舌",
+   "钥匙",
+   "羽毛笔",
+   "护符",
+   "火种",
+   "干粮",
+   "金币",
+   "空瓶"
+  ]
+ },
+ "world": [
+  {
+   "id": "market",
+   "name": "下城区夜市",
+   "file": "bg_market.png",
+   "note": "卷二 · 艾尔的算命摊与联邦海员的酒馆（探索 / 战斗）"
+  },
+  {
+   "id": "archive",
+   "name": "档案塔 · 文书处",
+   "file": "bg_archive.png",
+   "note": "卷二 · 查册与考据对抗"
+  },
+  {
+   "id": "mist",
+   "name": "迷途之雾",
+   "file": "bg_mist.png",
+   "note": "卷三 · 世界树边界（探索 / 战斗）"
+  },
+  {
+   "id": "labyrinth",
+   "name": "欧拉迷宫 · 深处石廊",
+   "file": "bg_labyrinth.png",
+   "note": "卷四 · 迷宫 100 层（探索 / 战斗）"
+  },
+  {
+   "id": "shroom",
+   "name": "影蕈海",
+   "file": "bg_shroom.png",
+   "note": "卷三 / 支线 · 菌林（探索 / 战斗）"
+  },
+  {
+   "id": "gate",
+   "name": "魔界之门前",
+   "file": "bg_gate.png",
+   "note": "终章 · 祭坛（首领战）"
+  }
+ ],
+ "vault": {
+  "file": "bg_vault.png",
+  "w": 320,
+  "h": 180,
+  "note": "第一章 · 警钟楼地下 · 钟下室（探索 / 对质 / 首领战）",
+  "notes": "石阶回廊 x0-70 / 石案 x84-130 / 灯龛 x136-158 / 旧刻 x163-199 / 巨门 x200-292；地表 y≈132，战斗基线 y=139"
+ },
+ "freya_battle": {
+  "file": "freya_battle.png",
+  "w": 32,
+  "h": 32,
+  "base": 30,
+  "frames": [
+   "idleA",
+   "idleB",
+   "cast",
+   "hurt"
+  ]
+ },
+ "boss_wolf": {
+  "file": "boss_wolf.png",
+  "w": 36,
+  "h": 36,
+  "base": 35,
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt",
+   "cast"
+  ]
+ },
+ "enemy_beast": {
+  "file": "enemy_beast.png",
+  "w": 30,
+  "h": 36,
+  "base": 35,
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt"
+  ]
+ },
+ "enemy_spore0": {
+  "file": "enemy_spore0.png",
+  "w": 32,
+  "h": 32,
+  "base": 31,
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt"
+  ]
+ },
+ "otto_battle": {
+  "file": "otto_battle.png",
+  "w": 32,
+  "h": 32,
+  "base": 30,
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt"
+  ]
+ },
+ "boss_nail": {
+  "file": "boss_nail.png",
+  "w": 36,
+  "h": 36,
+  "base": 34,
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt",
+   "cast"
+  ]
+ },
+ "enemy_guard_s": {
+  "file": "enemy_guard_s.png",
+  "w": 28,
+  "h": 32,
+  "base": 30,
+  "name": "学院见习卫兵",
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt"
+  ]
+ },
+ "enemy_guard_b": {
+  "file": "enemy_guard_b.png",
+  "w": 34,
+  "h": 36,
+  "base": 34,
+  "name": "学院重甲卫兵",
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt"
+  ]
+ },
+ "enemy_guard_xl": {
+  "file": "enemy_guard_xl.png",
+  "w": 44,
+  "h": 44,
+  "base": 42,
+  "name": "学院守门重卫",
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt",
+   "cast"
+  ]
+ },
+ "boss_seal": {
+  "file": "boss_seal.png",
+  "w": 46,
+  "h": 50,
+  "base": 46,
+  "name": "封印实验体",
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt",
+   "cast"
+  ]
+ },
+ "star_battle": {
+  "file": "star_battle.png",
+  "w": 32,
+  "h": 32,
+  "base": 30,
+  "name": "星（同行）",
+  "frames": [
+   "idleA",
+   "idleB",
+   "hurt",
+   "cast"
+  ]
+ }
+}
