@@ -1,12 +1,12 @@
 // 序章结局卡：异界之魂 · 完
 // 底部按钮：继续下一节 · 第一章（Enter / 点击）｜ 回封面（R）
-import { AFF } from "./data.js?v=145";
-import { ENDING0, JOURNAL0 } from "./story0.js?v=145";
-import { G, FRESH_S1 } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { IMG } from "./assets.js?v=145";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow } from "./ui.js?v=145";
-import { CardNav } from "./endnav.js?v=145";
+import { AFF } from "./data.js?v=150";
+import { ENDING0, JOURNAL0 } from "./story0.js?v=150";
+import { G, FRESH_S1 } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { IMG } from "./assets.js?v=150";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow } from "./ui.js?v=150";
+import { CardNav } from "./endnav.js?v=150";
 
 const AFF_NAMES = ["露米娜", "翁布拉", "奥雷利安", "塞勒涅", "伊格尼斯", "泽菲拉", "泰拉", "泰坦尼亚", "奈罗", "菲尼克斯",
   "利维坦", "奎扎尔", "卡奥斯", "世界树之血", "龙语聆听", "空白魔纹", "信仰容器", "英灵共感", "门之适性", "双魂回响"];

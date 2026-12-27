@@ -1,12 +1,12 @@
 // 第一章第三节「迷途之雾」场景运行器：咨询所 → 精灵边境·迷途之雾 → 树海林缘·守雾人的树屋 → 世界树内圈 → 第三节章末卡
 // 沿用探索模板（行走、观察点、NPC、Tab 手记往返、底栏提示、点击目标自动走过去）。
-import { CASE3, ENDING1C } from "./story1c.js?v=145";
-import { G, FRESH_S1D } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { IMG, drawNpc } from "./assets.js?v=145";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
-import { drawHero } from "./ch0.js?v=145";
-import { CardNav } from "./endnav.js?v=145";
+import { CASE3, ENDING1C } from "./story1c.js?v=150";
+import { G, FRESH_S1D } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { IMG, drawNpc } from "./assets.js?v=150";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=150";
+import { drawHero } from "./ch0.js?v=150";
+import { CardNav } from "./endnav.js?v=150";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const REC_TOTAL = 9;                         // 记事 9 条（JOURNAL3.records）

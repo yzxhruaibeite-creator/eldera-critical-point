@@ -2,7 +2,7 @@
 export const IMG = {};
 
 // 主角重绘后换一个版本号，避免浏览器/预览缓存继续显示旧图（仅 http(s) 下加查询串，file:// 保持原路径）
-const ASSET_VER = "20261227portraitsEx";
+const ASSET_VER = "20261227portraitsEx4";
 function load(src) {
   return new Promise((res) => {
     const im = new Image();

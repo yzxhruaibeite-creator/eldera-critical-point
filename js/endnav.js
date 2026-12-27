@@ -1,8 +1,8 @@
 // 章末卡底部按钮条：继续下一节 / 重走本节 / 回封面
 // 键盘：←→ 切换焦点 · Enter/E 执行焦点项 · R 直接回封面
 // 鼠标：悬停聚焦 · 点击执行
-import { txt, useFont, INK, INK2 } from "./ui.js?v=145";
-import { Snd } from "./audio.js?v=145";
+import { txt, useFont, INK, INK2 } from "./ui.js?v=150";
+import { Snd } from "./audio.js?v=150";
 
 const BAR_Y = 161, BAR_H = 16, GAP = 6, PAD_X = 9;
 const GOLD = "#ffd98a", IVORY = "#f5ecd6";

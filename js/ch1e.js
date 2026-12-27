@@ -4,13 +4,13 @@
 // c1vault 地下封印区：6 证物 / 4 推证 → 罐前读推证 → 世界之根低语（拒绝）→ 封印实验体（星加入）→ c1exit
 // c1exit 星利诱被拒 → 墙外：芙蕾雅以灯作饵受伤，比口型「东西拿到了吗？」→ c1end5
 // c1end5 终幕章末卡（收尾钩子只在卡上）
-import { S1E, CASE5, ENDING1E } from "./story1e.js?v=145";
-import { G } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { IMG } from "./assets.js?v=145";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
-import { drawHero } from "./ch0.js?v=145";
-import { CardNav } from "./endnav.js?v=145";
+import { S1E, CASE5, ENDING1E } from "./story1e.js?v=150";
+import { G } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { IMG } from "./assets.js?v=150";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=150";
+import { drawHero } from "./ch0.js?v=150";
+import { CardNav } from "./endnav.js?v=150";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

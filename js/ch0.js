@@ -1,10 +1,10 @@
 // 新序章「异界之魂」三处场景运行器：荒野 / 树洞 / 冒险者公会
 // 逻辑 320×180；沿用探索模板（行走、观察点、NPC、Tab 手记往返、底栏提示、点击目标）。
-import { S0 } from "./story0.js?v=145";
-import { G } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { IMG, drawNpc } from "./assets.js?v=145";
-import { W, txt, glow, tri, Dialog, rgba, drawMote } from "./ui.js?v=145";
+import { S0 } from "./story0.js?v=150";
+import { G } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { IMG, drawNpc } from "./assets.js?v=150";
+import { W, txt, glow, tri, Dialog, rgba, drawMote } from "./ui.js?v=150";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 

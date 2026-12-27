@@ -3,7 +3,7 @@
 // v0.15 章末卡底部按钮条：继续下一节 / 重走本节 / 回封面（endnav.js）
 // v0.16 对白半身像扩展到芙蕾雅；对话页 ex 字段 ≈20% 用 8 表情差分，其余（≥80%）用初始表情
 // v0.17 检查点自动存档（save.js：按场景进入时快照 G，封面「继续上次」恢复）+ snapshot/restore
-export const VER = "v0.18.0";   // 版本号：同时用于模块缓存破坏（index.html / import 查询串）
+export const VER = "v0.19.0";   // 版本号：同时用于模块缓存破坏（index.html / import 查询串）
 const FRESH_FLAGS = () => ({
   feigned: false,        // 荒野装死观察完成
   lured: false,          // 已用地形引开大半魔物

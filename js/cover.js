@@ -1,13 +1,15 @@
 // 封面：弗雷吉亚王都「千塔之城」→ 森之精灵王国「世界树都城」→ 魔导都市「拉比林斯」每 10 秒轮换底图（只换底图与副题）
-// 章节入口六档：序章 / 第一章第一节 / 第二节 / 第三节 / 第四节 / 终幕「根下的星」
+// 章节入口：序章 + 「第一章 · 第一份委托」一档；第一章行右侧下三角（▼）点击展开次级清单（第二～四节 + 终幕），再点（▲）收起
+// 折叠时面板只占两行（h=61），展开后缩进列出四节（h=113，与旧六档等高）；键盘选到次级项时自动展开
 // v0.17：有检查点存档时右侧显示「继续上次」小卡片（C 键 / 点击）
-import { W, H, txt, bigTxt, box, glow, rgba } from "./ui.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { G, VER } from "./state.js?v=145";
-import { IMG } from "./assets.js?v=145";
-import { saveInfo } from "./save.js?v=145";
+import { W, H, txt, bigTxt, box, glow, rgba } from "./ui.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { G, VER } from "./state.js?v=150";
+import { IMG } from "./assets.js?v=150";
+import { saveInfo } from "./save.js?v=150";
 
 // 章节入口（文字宽度按 12px 像素字体实测：标签 ≤120、说明 ≤132）
+// 第一行序章；第二行「第一章 · 第一份委托」点行进入第一节、点行右侧 ▼ 展开次级清单（第二～终幕，缩进一层）
 const ITEMS = [
   { label: "序章 · 异界之魂", desc: "纯白之间 · 荒野第一夜" },
   { label: "第一章 · 第一份委托", desc: "咨询所 → 灰泉镇" },
@@ -16,12 +18,20 @@ const ITEMS = [
   { label: "第四节 · 树海之缚", desc: "验誓 · 驳斥 · 归途" },
   { label: "终幕 · 根下的星", desc: "潜入 · 三战 · 封印区" },
 ];
+const SUB_FROM = 2;               // 次级清单从 ITEMS[2]（第二节）起
+const FOLD_ROWS = 2;              // 折叠时只显示序章 + 第一章两行
 
-// 六档：面板略上提、行距 13（文字 12px），底栏上方留出说明行
-const PANEL = { x: 4, y: 52, w: 154, h: 113 };
+// 面板：折叠时按两行算高度（61），展开时按六行算（113）；底部留一行说明
+const PANEL = { x: 4, y: 52, w: 154 };
 const ROW_Y0 = 70, ROW_H = 13;
-const DIV_Y = 148, DESC_Y = 152;   // 分隔线与当前项说明
+const FOLD_ROW = 1;                       // 带 ▼ 的折叠行（第一章）
+const TRI_X0 = 138, TRI_X1 = 156;         // 折叠行右侧三角的点击区（x），约 20×13
 const GOLD = "#ffd98a", IVORY = "#fff4e0";
+function panelH(exp) {
+  const rows = exp ? ITEMS.length : FOLD_ROWS;
+  return ROW_Y0 + rows * ROW_H + 17 - PANEL.y;
+}
+function shownRows(exp) { return exp ? ITEMS.length : FOLD_ROWS; }
 const SWITCH_EVERY = 10;          // 底图每 10 秒轮换一次
 const FADE = 0.9;                 // 轮换时的交叉淡入
 const SAVE_CARD = { x: 212, y: 112, w: 96, h: 42 };   // 「继续上次」小卡片（右侧插图上方）
@@ -63,12 +73,17 @@ const BGS = [
   },
 ];
 
-function inPanel(x, y) {
-  return x >= PANEL.x && x <= PANEL.x + PANEL.w && y >= ROW_Y0 && y <= ROW_Y0 + ROW_H * ITEMS.length;
+function inPanel(x, y, exp) {
+  return x >= PANEL.x && x <= PANEL.x + PANEL.w && y >= ROW_Y0 && y < ROW_Y0 + ROW_H * shownRows(exp);
 }
-function rowAt(x, y) {
-  if (!inPanel(x, y)) return -1;
-  return Math.max(0, Math.min(ITEMS.length - 1, Math.floor((y - ROW_Y0) / ROW_H)));
+function rowAt(x, y, exp) {
+  if (!inPanel(x, y, exp)) return -1;
+  return Math.min(shownRows(exp) - 1, Math.floor((y - ROW_Y0) / ROW_H));
+}
+// 第一章行右侧 ▼/▲ 三角的点击区（折叠与展开时都在这一小块）
+function triAt(x, y) {
+  const y0 = ROW_Y0 + FOLD_ROW * ROW_H;
+  return x >= TRI_X0 && x <= TRI_X1 && y >= y0 && y < y0 + ROW_H;
 }
 
 // 直接进入第二节时：沿用「第一节已走完」的收束状态（协查函已到、镇子已查过一轮）
@@ -122,6 +137,8 @@ export const Cover = {
   enter(p = {}) {
     this.t = 0;
     this.sel = Math.max(0, Math.min(ITEMS.length - 1, p.sel ?? 0));
+    this.exp = !!p.exp || this.sel >= SUB_FROM;   // 默认折叠；若直接选中次级项则展开
+    this.hoverTri = false;
     this.busy = false;
     this.save = saveInfo();          // 有检查点存档时显示「继续上次」
     this.hoverSave = false;
@@ -162,6 +179,13 @@ export const Cover = {
       m.x += Math.sin(this.t * 0.8 + m.p) * dt * 3.2;
       if (m.y < 48) { m.y = 146 + Math.random() * 8; m.x = 156 + Math.random() * 158; }
     }
+  },
+
+  // 第一章行的 ▼/▲：展开 / 收起次级清单（收起时若选中项在次级里，回到第一章行）
+  toggleExp() {
+    this.exp = !this.exp;
+    if (!this.exp && this.sel >= SUB_FROM) this.sel = FOLD_ROW;
+    Snd.move();
   },
 
   choose(i) {
@@ -217,26 +241,35 @@ export const Cover = {
     if (this.busy) return;
     if (k === "c") { this.chooseSaved(); return; }
     if (k === "up" || k === "left") {
+      // 展开状态下在第一章行按左/上：先收起次级清单（不换选中项）
+      if (k === "left" && this.exp && this.sel === FOLD_ROW) { this.exp = false; Snd.move(); return; }
       this.sel = (this.sel + ITEMS.length - 1) % ITEMS.length; Snd.move();
     } else if (k === "down" || k === "right") {
       this.sel = (this.sel + 1) % ITEMS.length; Snd.move();
     } else if (k === "enter" || k === "e") {
       this.choose(this.sel);
+      return;
     } else if (k >= "1" && k <= String(ITEMS.length)) {
       this.choose(+k - 1);
+      return;
     }
+    // 键盘选到次级项（第二～终幕）时自动展开，选到前两行不自动收起
+    if (this.sel >= SUB_FROM) this.exp = true;
   },
 
   pointer(type, x, y) {
     if (this.busy) return;
     const onCard = !!this.save && inSaveCard(x, y);
+    const onTri = !onCard && triAt(x, y);
     if (type === "move") {
       if (onCard !== this.hoverSave) { this.hoverSave = onCard; if (onCard) Snd.move(); }
+      if (onTri !== this.hoverTri) { this.hoverTri = onTri; if (onTri) Snd.move(); }
       if (onCard) return;
     } else if (type === "down") {
       if (onCard) { this.chooseSaved(); return; }
+      if (onTri) { this.sel = FOLD_ROW; this.toggleExp(); return; }
     }
-    const hit = rowAt(x, y);
+    const hit = rowAt(x, y, this.exp);
     if (type === "move") {
       if (hit >= 0 && hit !== this.sel) { this.sel = hit; Snd.move(); }
     } else if (type === "down") {
@@ -313,35 +346,60 @@ export const Cover = {
       this.drawSub(ctx, cur.title, k);
     }
 
-    // ---------------- 章节菜单（左下，五档）
-    box(ctx, PANEL.x, PANEL.y, PANEL.w, PANEL.h, "rgba(10,8,22,0.76)", "rgba(255,217,138,0.42)", 1, "rgba(255,217,138,0.12)");
+    // ---------------- 章节菜单（左下：序章 + 第一章折叠行；▼ 展开第二～终幕的次级清单）
+    const exp = this.exp, rows = shownRows(exp);
+    const pH = panelH(exp);
+    box(ctx, PANEL.x, PANEL.y, PANEL.w, pH, "rgba(10,8,22,0.76)", "rgba(255,217,138,0.42)", 1, "rgba(255,217,138,0.12)");
     txt(ctx, "选择章节", 12, PANEL.y + 4, GOLD);
     ctx.fillStyle = rgba("#ffd98a", 0.3); ctx.fillRect(68, PANEL.y + 10, 80, 1);
     // 顶部小饰角
     ctx.fillStyle = rgba("#ffd98a", 0.6); ctx.fillRect(8, PANEL.y + 10, 2, 2); ctx.fillRect(146, PANEL.y + 10, 2, 2);
 
-    for (let i = 0; i < ITEMS.length; i++) {
+    // 次级清单的缩进导引线（展开时贯穿四个子项）
+    if (exp) {
+      ctx.fillStyle = rgba("#ffd98a", 0.16);
+      ctx.fillRect(20, ROW_Y0 + ROW_H * SUB_FROM + 1, 1, ROW_H * (ITEMS.length - SUB_FROM) - 3);
+    }
+
+    for (let i = 0; i < rows; i++) {
       const y0 = ROW_Y0 + i * ROW_H;
       const on = i === this.sel;
+      const sub = i >= SUB_FROM;               // 次级清单：缩进、左边一条细导引线
+      const lx = sub ? 32 : 22;
       if (on) {
-        ctx.fillStyle = rgba("#ffd98a", 0.14); ctx.fillRect(6, y0, 150, ROW_H);
-        ctx.fillStyle = rgba("#ffd98a", 0.92); ctx.fillRect(5, y0 + 1, 2, ROW_H - 2);
+        ctx.fillStyle = rgba("#ffd98a", 0.14); ctx.fillRect(sub ? 18 : 6, y0, sub ? 138 : 150, ROW_H);
+        ctx.fillStyle = rgba("#ffd98a", 0.92); ctx.fillRect(sub ? 17 : 5, y0 + 1, 2, ROW_H - 2);
         // 光标（朝右的小三角）
+        const cx = sub ? 22 : 11;
         ctx.fillStyle = GOLD;
         ctx.beginPath();
-        ctx.moveTo(11, y0 + 2.5); ctx.lineTo(18, y0 + 6.5); ctx.lineTo(11, y0 + 10.5);
+        ctx.moveTo(cx, y0 + 2.5); ctx.lineTo(cx + 7, y0 + 6.5); ctx.lineTo(cx, y0 + 10.5);
         ctx.closePath(); ctx.fill();
-        txt(ctx, ITEMS[i].label, 22, y0 + 2, IVORY);
+        txt(ctx, ITEMS[i].label, lx, y0 + 2, IVORY);
       } else {
-        txt(ctx, ITEMS[i].label, 22, y0 + 2, "#b6a9c6");
+        txt(ctx, ITEMS[i].label, lx, y0 + 2, sub ? "#a99cc0" : "#b6a9c6");
       }
-      if (i < ITEMS.length - 1) {
-        ctx.fillStyle = rgba("#ffd98a", 0.1); ctx.fillRect(10, y0 + ROW_H - 0.5, 142, 1);
+      if (i < rows - 1) {
+        ctx.fillStyle = rgba("#ffd98a", 0.1); ctx.fillRect(sub || i + 1 >= SUB_FROM ? 20 : 10, y0 + ROW_H - 0.5, sub || i + 1 >= SUB_FROM ? 132 : 142, 1);
+      }
+      // 第一章行右侧的折叠三角：折叠 ▼（朝下，点了展开）/ 展开 ▲（朝上，点了收起）
+      if (i === FOLD_ROW) {
+        const hot = this.hoverTri;
+        if (hot) {
+          ctx.fillStyle = rgba("#ffd98a", 0.16); ctx.fillRect(TRI_X0, y0 + 1, TRI_X1 - TRI_X0 - 2, ROW_H - 2);
+          ctx.fillStyle = rgba("#ffd98a", 0.5); ctx.fillRect(TRI_X0, y0 + 1, 1, ROW_H - 2);
+        }
+        ctx.fillStyle = hot ? GOLD : "#d9c08a";
+        ctx.beginPath();
+        if (exp) { ctx.moveTo(145, y0 + 8); ctx.lineTo(153, y0 + 8); ctx.lineTo(149, y0 + 3); }
+        else { ctx.moveTo(145, y0 + 4); ctx.lineTo(153, y0 + 4); ctx.lineTo(149, y0 + 9); }
+        ctx.closePath(); ctx.fill();
       }
     }
     // 分隔线 + 当前项说明
-    ctx.fillStyle = rgba("#ffd98a", 0.22); ctx.fillRect(10, DIV_Y, 142, 1);
-    txt(ctx, ITEMS[this.sel].desc, 12, DESC_Y, "#d9c8a6");
+    const rowsBottom = ROW_Y0 + rows * ROW_H;
+    ctx.fillStyle = rgba("#ffd98a", 0.22); ctx.fillRect(10, rowsBottom, 142, 1);
+    txt(ctx, ITEMS[this.sel].desc, 12, rowsBottom + 4, "#d9c8a6");
 
     // 「继续上次」小卡片（有检查点存档时）
     if (this.save) {

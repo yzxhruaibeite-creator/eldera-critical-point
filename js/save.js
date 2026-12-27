@@ -1,7 +1,7 @@
 // 检查点自动存档：进入下列白名单场景（各节起点 / 探索场景 / 两处驳斥 / 各章末卡之后的下一节）时，
 // 在 enter 之前快照跨场景状态 G；封面「继续上次」、暂停面板「回存档点」从这里恢复。
 // dev 参数模式（G.dev）不读写存档，避免调试串改进度。
-import { G, VER } from "./state.js?v=145";
+import { G, VER } from "./state.js?v=150";
 
 const KEY = "eldera.save.v1";
 const V = 1;

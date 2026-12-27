@@ -1,6 +1,6 @@
 // 覆盖层绘制（v0.17）：对白回看（H）与暂停 / 操作帮助（P）
 // 只负责按 main.js 传入的 ov 状态画到 320×180 画布；按键与鼠标命中也由 main.js 路由到这里产出的按钮框
-import { W, H, txt, box, tri, wrap } from "./ui.js?v=145";
+import { W, H, txt, box, tri, wrap } from "./ui.js?v=150";
 
 // ---------------------------------------------------------------- 对白回看
 export const LOG_ROWS = 9, LOG_LH = 13, LOG_WRAP = 274;

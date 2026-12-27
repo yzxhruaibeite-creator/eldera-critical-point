@@ -3,13 +3,13 @@
 // 操作：A/D 或 ←/→ 移动 · J 轻击三段 · K 长按蓄力重击 · L 长按格挡/前段招架 · Shift 闪避
 //       Q 亲和术 · E 净化/取样/处决 · 1 红药 · 2 蓝药 · X 切目标；底部八键也可鼠标/触屏点击。
 // 沿用 story0.js 序章「异界之魂」的 ENEMIES / BATTLES / intent / ring 数据。
-import { AFF } from "./data.js?v=145";
-import { BATTLE_CONST as BC, SKILLS, PASSIVES, ENEMIES, BATTLES, ACTION_LABEL } from "./story0.js?v=145";
-import { W, H, txt, rgba, glow, Dialog, box, wrap, useFont, bigTxt, rect } from "./ui.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { G } from "./state.js?v=145";
-import { IMG, spriteFrame } from "./assets.js?v=145";
-import { ENEMIES1E, BATTLES1E } from "./story1e.js?v=145";
+import { AFF } from "./data.js?v=150";
+import { BATTLE_CONST as BC, SKILLS, PASSIVES, ENEMIES, BATTLES, ACTION_LABEL } from "./story0.js?v=150";
+import { W, H, txt, rgba, glow, Dialog, box, wrap, useFont, bigTxt, rect } from "./ui.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { G } from "./state.js?v=150";
+import { IMG, spriteFrame } from "./assets.js?v=150";
+import { ENEMIES1E, BATTLES1E } from "./story1e.js?v=150";
 
 const STEP = 1 / 60;
 const BASE_Y = 131;

@@ -1,13 +1,13 @@
 // 第一章第四节「树海之缚」场景运行器
 // 长地图滚动探索：验誓庭（根庭 840px）→ 根桥驿道（900px）→ 枯林 · 记岁丘（900px）
 // → 验誓台 · 树心镜（特写：芙蕾雅以血验誓）→ 归途马车（芙蕾雅讲世界形势 · 两人猜世界之根）→ 第四节章末卡
-import { CASE4, ENDING1D } from "./story1d.js?v=145";
-import { G, FRESH_S1E } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { IMG, drawNpc } from "./assets.js?v=145";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
-import { drawHero } from "./ch0.js?v=145";
-import { CardNav } from "./endnav.js?v=145";
+import { CASE4, ENDING1D } from "./story1d.js?v=150";
+import { G, FRESH_S1E } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { IMG, drawNpc } from "./assets.js?v=150";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=150";
+import { drawHero } from "./ch0.js?v=150";
+import { CardNav } from "./endnav.js?v=150";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const EV_TOTAL = 9, DER_TOTAL = 6;

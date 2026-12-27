@@ -1,6 +1,6 @@
 // 绘制与文本工具 + 对话框组件
-import { Snd } from "./audio.js?v=145";
-import { IMG } from "./assets.js?v=145";
+import { Snd } from "./audio.js?v=150";
+import { IMG } from "./assets.js?v=150";
 
 export const W = 320, H = 180;
 export const INK = "#2a2430", INK2 = "#62565a", INK3 = "#8d8078";

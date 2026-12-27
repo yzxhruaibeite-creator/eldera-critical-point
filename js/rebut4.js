@@ -2,11 +2,11 @@
 // 每轮两段：先驳「事实层」→ 他改口（retort）→ 再驳「改口层」→ 他再改口（retort2）
 // → 三问一（asks 里只有一条问中破绽，key:true）→ 驳回（rebut 长段）
 // 三轮都问中破绽 = 完美对质（G.s1d.perfect）；三轮驳完 → 验誓台（c1oath）
-import { REBUT4, CASE4 } from "./story1d.js?v=145";
-import { G } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { IMG } from "./assets.js?v=145";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, box, seal, glow, bigTxt, Dialog, rgba } from "./ui.js?v=145";
+import { REBUT4, CASE4 } from "./story1d.js?v=150";
+import { G } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { IMG } from "./assets.js?v=150";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, box, seal, glow, bigTxt, Dialog, rgba } from "./ui.js?v=150";
 
 const PURPLE = "#6a3fa8";
 const GOLD = "#ffd98a";

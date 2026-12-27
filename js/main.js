@@ -2,27 +2,27 @@
 // v0.13 封面「弗雷吉亚王都 · 千塔之城」↔「森之精灵王国 · 世界树都城」轮换 + 序章「异界之魂」+ 第一章「第一份委托 · 灰泉镇」
 //      + 第二节「带纹的钉」+ 第三节「迷途之雾」+ 第四节「树海之缚」
 // v0.17 检查点自动存档（save.js + G.snapshot/restore）+ 对白回看 H / 按住 Ctrl 快进（ui.js Dialog + panels.js）+ 暂停帮助面板 P
-import { loadAssets } from "./assets.js?v=145";
-import { G } from "./state.js?v=145";
-import { Snd } from "./audio.js?v=145";
-import { W, H, txt, useFont, getHistory } from "./ui.js?v=145";
-import { saveInfo, locate, noteSceneEnter, readSave } from "./save.js?v=145";
-import { drawLog, drawPause, LOG_ROWS } from "./panels.js?v=145";
-import { CardNav } from "./endnav.js?v=145";
-import { Cover } from "./cover.js?v=145";
-import { Prologue } from "./prologue.js?v=145";
-import { Landing } from "./landing.js?v=145";
-import { Wild, Hollow, Guild, bindDrawContext } from "./ch0.js?v=145";
-import { Journal } from "./journal.js?v=145";
-import { Ending } from "./ending.js?v=145";
-import { Office, Town, Well, Ending1 } from "./ch1.js?v=145";
-import { C1Town, C1Well, Ending1b } from "./ch1b.js?v=145";
-import { C1Office, C1Mist, C1Grove, C1Inner, Ending1c } from "./ch1c.js?v=145";
-import { C1Court, C1Bridge, C1Dead, C1Oath, C1Carriage, Ending1d } from "./ch1d.js?v=145";
-import { C1Shelter, C1Wall, C1Vault, C1Exit, Ending1e } from "./ch1e.js?v=145";
-import { Rebuttal4 } from "./rebut4.js?v=145";
-import { Rebuttal } from "./rebut.js?v=145";
-import { Battle } from "./battle.js?v=145";
+import { loadAssets } from "./assets.js?v=150";
+import { G } from "./state.js?v=150";
+import { Snd } from "./audio.js?v=150";
+import { W, H, txt, useFont, getHistory } from "./ui.js?v=150";
+import { saveInfo, locate, noteSceneEnter, readSave } from "./save.js?v=150";
+import { drawLog, drawPause, LOG_ROWS } from "./panels.js?v=150";
+import { CardNav } from "./endnav.js?v=150";
+import { Cover } from "./cover.js?v=150";
+import { Prologue } from "./prologue.js?v=150";
+import { Landing } from "./landing.js?v=150";
+import { Wild, Hollow, Guild, bindDrawContext } from "./ch0.js?v=150";
+import { Journal } from "./journal.js?v=150";
+import { Ending } from "./ending.js?v=150";
+import { Office, Town, Well, Ending1 } from "./ch1.js?v=150";
+import { C1Town, C1Well, Ending1b } from "./ch1b.js?v=150";
+import { C1Office, C1Mist, C1Grove, C1Inner, Ending1c } from "./ch1c.js?v=150";
+import { C1Court, C1Bridge, C1Dead, C1Oath, C1Carriage, Ending1d } from "./ch1d.js?v=150";
+import { C1Shelter, C1Wall, C1Vault, C1Exit, Ending1e } from "./ch1e.js?v=150";
+import { Rebuttal4 } from "./rebut4.js?v=150";
+import { Rebuttal } from "./rebut.js?v=150";
+import { Battle } from "./battle.js?v=150";
 
 const scenes = {
   cover: Cover, prologue: Prologue, landing: Landing,
