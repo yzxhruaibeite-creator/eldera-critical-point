@@ -1,11 +1,11 @@
 // 序章 · 纯白之间：标题 → 对话 → 二十选一 → 老人送行
-import { AFF, PROLOGUE, OLD_MAN_GENERIC } from "./data.js?v=140";
+import { AFF, PROLOGUE, OLD_MAN_GENERIC } from "./data.js?v=145";
 import {
   INK, INK2, INK3, RED, txt, para, useFont, drawMote, glow, bigTxt, Dialog, rgba, box,
-} from "./ui.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { G } from "./state.js?v=140";
-import { IMG } from "./assets.js?v=140";
+} from "./ui.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { G } from "./state.js?v=145";
+import { IMG } from "./assets.js?v=145";
 
 const MOTE = (i) => ({ x: 42 + (i < 10 ? 0 : 44), y: 34 + (i % 10) * 8 });
 

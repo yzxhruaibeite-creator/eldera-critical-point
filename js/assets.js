@@ -2,7 +2,7 @@
 export const IMG = {};
 
 // 主角重绘后换一个版本号，避免浏览器/预览缓存继续显示旧图（仅 http(s) 下加查询串，file:// 保持原路径）
-const ASSET_VER = "20270106ch1e";
+const ASSET_VER = "20261227portraitsEx";
 function load(src) {
   return new Promise((res) => {
     const im = new Image();
@@ -37,10 +37,12 @@ export async function loadAssets() {
     ["npcHagen", "npc_hagen.png"], ["npcTim", "npc_tim.png"],
     // v0.10 第一章第二节「带纹的钉」：奥托战斗精灵 / 禁魔钉怪 / 夜镇战场
     ["ottoBattle", "otto_battle.png"], ["bossNail", "boss_nail.png"], ["bgTownNight", "bg_town_night.png"],
-    // v0.11 封面：弗雷吉雅王都「千塔之城」
+    // v0.11 封面：弗雷吉亚王都「千塔之城」
     ["bgCover", "bg_cover_city.png"],
     // v0.12 封面轮换：森之精灵王国「世界树都城」+ 第三节「迷途之雾」四处场景与两位精灵
     ["bgCoverElf", "bg_cover_elf.png"],
+    // v0.18 封面轮换第三张：魔导都市 · 拉比林斯（浮空岛 · 三层城 · 天空石核心）
+    ["bgCoverLapins", "bg_cover_lapins.png"],
     ["bgElfMist", "bg_elf_mist.png"], ["bgElfGrove", "bg_elf_grove.png"], ["bgElfInner", "bg_elf_inner.png"],
     ["npcElder", "npc_elder.png"], ["npcSeraphin", "npc_seraphin.png"],
     // v0.13 第四节「树海之缚」：三张精灵长地图 + 验誓台 + 归途马车 + 5 位精灵
@@ -54,6 +56,9 @@ export async function loadAssets() {
     ["npcStar", "npc_star.png"], ["npcWarden", "npc_warden.png"],
     ["enemyGuardS", "enemy_guard_s.png"], ["enemyGuardB", "enemy_guard_b.png"], ["enemyGuardXL", "enemy_guard_xl.png"],
     ["bossSeal", "boss_seal.png"], ["starBattle", "star_battle.png"],
+    // v0.16 对白半身像：乌然 / 芙蕾雅 —— 初始表情 + 8 表情差分横排图集（68×78/帧，由 art/portraits 透明底 128 版 1:1 裁切）
+    ["portraitHero", "portrait_hero.png"], ["portraitFreya", "portrait_freya.png"],
+    ["portraitHeroEx", "portrait_hero_ex.png"], ["portraitFreyaEx", "portrait_freya_ex.png"],
   ];
   const imgs = await Promise.all(names.map(([, f]) => load("assets/" + f)));
   names.forEach(([k], i) => { IMG[k] = imgs[i]; });

@@ -1,9 +1,11 @@
-// 封面：弗雷吉雅王都「千塔之城」↔ 森之精灵王国「世界树都城」每 10 秒轮换底图（只换底图与副题）
+// 封面：弗雷吉亚王都「千塔之城」→ 森之精灵王国「世界树都城」→ 魔导都市「拉比林斯」每 10 秒轮换底图（只换底图与副题）
 // 章节入口六档：序章 / 第一章第一节 / 第二节 / 第三节 / 第四节 / 终幕「根下的星」
-import { W, H, txt, bigTxt, box, glow, rgba } from "./ui.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { G, VER } from "./state.js?v=140";
-import { IMG } from "./assets.js?v=140";
+// v0.17：有检查点存档时右侧显示「继续上次」小卡片（C 键 / 点击）
+import { W, H, txt, bigTxt, box, glow, rgba } from "./ui.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { G, VER } from "./state.js?v=145";
+import { IMG } from "./assets.js?v=145";
+import { saveInfo } from "./save.js?v=145";
 
 // 章节入口（文字宽度按 12px 像素字体实测：标签 ≤120、说明 ≤132）
 const ITEMS = [
@@ -22,12 +24,17 @@ const DIV_Y = 148, DESC_Y = 152;   // 分隔线与当前项说明
 const GOLD = "#ffd98a", IVORY = "#fff4e0";
 const SWITCH_EVERY = 10;          // 底图每 10 秒轮换一次
 const FADE = 0.9;                 // 轮换时的交叉淡入
+const SAVE_CARD = { x: 212, y: 112, w: 96, h: 42 };   // 「继续上次」小卡片（右侧插图上方）
+function inSaveCard(x, y) {
+  const c = SAVE_CARD;
+  return x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h;
+}
 
-// 两张轮换底图：各自有副题、呼吸光锚点与浮尘配色（只换底图与副题，菜单不动）
+// 三张轮换底图：各自有副题、呼吸光锚点与浮尘配色（只换底图与副题，菜单不动）
 const BGS = [
   {
     img: "bgCover",
-    title: "弗雷吉雅王都 · 千塔之城",
+    title: "弗雷吉亚王都 · 千塔之城",
     glows: [
       { x: 238, y: 60, r: 15, c: "#8fe6f2", a: 0.10, sp: 1.7, ph: 0, d: 0.08 },
       { x: 236, y: 122, r: 15, c: "#ffb668", a: 0.07, sp: 2.2, ph: 1.1, d: 0.05 },
@@ -43,6 +50,16 @@ const BGS = [
       { x: 123, y: 148, r: 16, c: "#ffcf80", a: 0.10, sp: 1.9, ph: 0.7, d: 0.06 },
     ],
     motes: ["#ffe39a", "#c8f6e0", "#ffd0a0", "#d8f0a8"],
+  },
+  {
+    img: "bgCoverLapins",
+    title: "魔导都市 · 拉比林斯",
+    glows: [
+      { x: 190, y: 130, r: 22, c: "#7fe8ff", a: 0.12, sp: 1.6, ph: 0.2, d: 0.08 },
+      { x: 240, y: 24, r: 15, c: "#bcd8ff", a: 0.09, sp: 2.3, ph: 1.4, d: 0.06 },
+      { x: 38, y: 28, r: 12, c: "#9cc0ff", a: 0.06, sp: 1.4, ph: 0.9, d: 0.04 },
+    ],
+    motes: ["#8fe8ff", "#ffe39a", "#c8d8ff", "#ffd0f0"],
   },
 ];
 
@@ -106,7 +123,9 @@ export const Cover = {
     this.t = 0;
     this.sel = Math.max(0, Math.min(ITEMS.length - 1, p.sel ?? 0));
     this.busy = false;
-    this.bgIdx = (p.bg ?? 0) & 1;
+    this.save = saveInfo();          // 有检查点存档时显示「继续上次」
+    this.hoverSave = false;
+    this.bgIdx = ((Number(p.bg) || 0) % BGS.length + BGS.length) % BGS.length;
     this.prevBg = this.bgIdx;
     this.rotT = 0;
     this.bgFade = 1;
@@ -124,7 +143,7 @@ export const Cover = {
 
   switchBg() {
     this.prevBg = this.bgIdx;
-    this.bgIdx = 1 - this.bgIdx;
+    this.bgIdx = (this.bgIdx + 1) % BGS.length;
     this.bgFade = 0;
     const pal = BGS[this.bgIdx].motes;
     for (const m of this.motes) m.c = pal[Math.floor(Math.random() * pal.length)];
@@ -181,8 +200,22 @@ export const Cover = {
     }
   },
 
+  // 继续上次：按检查点快照还原状态并淡入保存时的场景
+  chooseSaved() {
+    if (this.busy || this.t < 0.12) return;
+    this.save = saveInfo();
+    if (!this.save) { G.toastMsg("还没有自动存档", 2.2); return; }
+    this.busy = true;
+    Snd.ok();
+    Snd.stopBgm();
+    if (G.continueSaved && G.continueSaved()) return;
+    this.busy = false;
+    G.toastMsg("存档无法读取", 2.2);
+  },
+
   key(k) {
     if (this.busy) return;
+    if (k === "c") { this.chooseSaved(); return; }
     if (k === "up" || k === "left") {
       this.sel = (this.sel + ITEMS.length - 1) % ITEMS.length; Snd.move();
     } else if (k === "down" || k === "right") {
@@ -196,6 +229,13 @@ export const Cover = {
 
   pointer(type, x, y) {
     if (this.busy) return;
+    const onCard = !!this.save && inSaveCard(x, y);
+    if (type === "move") {
+      if (onCard !== this.hoverSave) { this.hoverSave = onCard; if (onCard) Snd.move(); }
+      if (onCard) return;
+    } else if (type === "down") {
+      if (onCard) { this.chooseSaved(); return; }
+    }
     const hit = rowAt(x, y);
     if (type === "move") {
       if (hit >= 0 && hit !== this.sel) { this.sel = hit; Snd.move(); }
@@ -303,9 +343,24 @@ export const Cover = {
     ctx.fillStyle = rgba("#ffd98a", 0.22); ctx.fillRect(10, DIV_Y, 142, 1);
     txt(ctx, ITEMS[this.sel].desc, 12, DESC_Y, "#d9c8a6");
 
+    // 「继续上次」小卡片（有检查点存档时）
+    if (this.save) {
+      const c = SAVE_CARD, on = this.hoverSave;
+      box(ctx, c.x, c.y, c.w, c.h,
+        on ? "rgba(24,18,42,0.94)" : "rgba(10,8,22,0.84)",
+        on ? "rgba(255,217,138,0.95)" : "rgba(255,217,138,0.55)", 1,
+        on ? "rgba(255,217,138,0.30)" : "rgba(255,217,138,0.14)");
+      const cx = c.x + c.w / 2;
+      txt(ctx, "继续上次", cx, c.y + 5, on ? IVORY : GOLD, "center");
+      txt(ctx, this.save.short, cx, c.y + 18, IVORY, "center");
+      txt(ctx, this.save.time, cx, c.y + 30, "#b6a9c6", "center");
+    }
+
     // 版本 / 底栏提示
     txt(ctx, VER, 313, 4, "rgba(255,243,220,0.55)", "right");
-    const hint = "↑↓ 选择 · Enter / 点击 进入 · M 静音";
+    const hint = this.save
+      ? "↑↓ 选择 · Enter 进入 · C 继续上次 · P 帮助"
+      : "↑↓ 选择 · Enter / 点击 进入 · P 帮助";
     txt(ctx, hint, 161, 167, "rgba(8,6,18,0.85)", "center");
     txt(ctx, hint, 160, 166, "rgba(255,230,196,0.86)", "center");
   },

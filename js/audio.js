@@ -2,8 +2,16 @@
 
 let ac = null;
 let master = null;
-let muted = false;
 let noiseBuf = null;
+// 静音偏好落 localStorage（v0.17）：刷新/重开后保持 M 键切换的结果
+const MUTE_KEY = "eldera.mute.v1";
+function readMuted() {
+  try { return localStorage.getItem(MUTE_KEY) === "1"; } catch (e) { return false; }
+}
+function writeMuted(v) {
+  try { localStorage.setItem(MUTE_KEY, v ? "1" : "0"); } catch (e) {}
+}
+let muted = readMuted();
 
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -277,6 +285,7 @@ export const Snd = {
   stopBgm() { stopSeq(); },
   toggleMute() {
     muted = !muted;
+    writeMuted(muted);
     if (ac && master) {
       master.gain.setTargetAtTime(muted ? 0.0001 : 0.6, ac.currentTime, 0.05);
     }
@@ -284,6 +293,7 @@ export const Snd = {
   },
   setMuted(v) {
     muted = !!v;
+    writeMuted(muted);
     if (ac && master) master.gain.value = muted ? 0.0001 : 0.6;
   },
   isMuted() { return muted; },

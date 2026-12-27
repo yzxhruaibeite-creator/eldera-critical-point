@@ -4,12 +4,13 @@
 // c1vault 地下封印区：6 证物 / 4 推证 → 罐前读推证 → 世界之根低语（拒绝）→ 封印实验体（星加入）→ c1exit
 // c1exit 星利诱被拒 → 墙外：芙蕾雅以灯作饵受伤，比口型「东西拿到了吗？」→ c1end5
 // c1end5 终幕章末卡（收尾钩子只在卡上）
-import { S1E, CASE5, ENDING1E } from "./story1e.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG } from "./assets.js?v=140";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=140";
-import { drawHero } from "./ch0.js?v=140";
+import { S1E, CASE5, ENDING1E } from "./story1e.js?v=145";
+import { G } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG } from "./assets.js?v=145";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
+import { drawHero } from "./ch0.js?v=145";
+import { CardNav } from "./endnav.js?v=145";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -38,7 +39,7 @@ function strip(c, text, right = "Tab 手记") {
     txt(c, text, 8, 168, "#ffe2a6");
     if (right) txt(c, right, 312, 168, "#9c8dbb", "right");
   } else {
-    txt(c, "WASD 行走 · E 交互 · Tab 手记 · M 静音", 8, 168, "#9c8dbb");
+    txt(c, "WASD 行走 · E 交互 · Tab 手记 · P 帮助", 8, 168, "#9c8dbb");
     if (right) txt(c, right, 312, 168, "#9c8dbb", "right");
   }
 }
@@ -967,33 +968,36 @@ function rule(c, y) {
   c.fillStyle = "rgba(42,36,48,0.15)"; c.fillRect(36, y + 2, 248, 1);
 }
 
+const endNav = new CardNav([
+  { id: "cover", label: "回封面", kind: "primary", run: () => {
+    G.reset();
+    Snd.ambient(false);
+    G.goto("cover", {});
+  } },
+  { id: "replay", label: "重走本节", kind: "ghost", run: () => {
+    G.goto("c1shelter", { keep: true });
+  } },
+], { focus: 0, x: 14 });
+
 export const Ending1e = {
   enter() {
     Snd.stopBgm();
     Snd.ambient(false);
     Snd.star();
+    endNav.reset();
   },
   key(k) {
-    if (k === "r") {
-      G.reset();
-      Snd.ambient(false);
-      G.goto("cover", {});
-    } else if (k === "enter" || k === "e") {
-      Snd.ok();
-      G.goto("c1shelter", { keep: true });
-    }
+    endNav.key(k);
   },
-  pointer(type) {
-    if (type !== "down") return;
-    Snd.ok();
-    G.goto("c1shelter", { keep: true });
+  pointer(type, x, y) {
+    endNav.pointer(type, x, y);
   },
   draw(c) {
     c.drawImage(IMG.paper, 0, 0);
-    bigTxt(c, ENDING1E.big, 160, 1, INK, 2);
-    rule(c, 27);
+    bigTxt(c, ENDING1E.big, 160, 0, INK, 2);
+    rule(c, 26);
     const LX = 14, VX = 62;
-    const RY = [30, 42, 54, 66, 78, 90];
+    const RY = [29, 41, 53, 65, 77, 89];
     const s = G.s1e;
 
     const rows = [
@@ -1009,12 +1013,11 @@ export const Ending1e = {
       txt(c, rows[i][1], VX, RY[i], rows[i][2]);
     }
 
-    rule(c, 103);
-    txt(c, "收尾钩子", 14, 106, RED);
-    txt(c, ENDING1E.hint, 312, 106, INK3, "right");
+    rule(c, 102);
     for (let i = 0; i < ENDING1E.hooks.length; i++) {
-      txt(c, ENDING1E.hooks[i], 18, 119 + i * 12, i === 0 ? INK : INK2);
+      txt(c, ENDING1E.hooks[i], 18, 104 + i * 12, i === 0 ? INK : INK2);
     }
-    txt(c, "第一章 · 终幕 ｜ " + ENDING1E.next, 160, 167, INK3, "center");
+    txt(c, ENDING1E.next, 310, 163, INK3, "right");
+    endNav.draw(c);
   },
 };

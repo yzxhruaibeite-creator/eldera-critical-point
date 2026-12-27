@@ -1,8 +1,8 @@
 // 落点卡：用选中的亲和颜色把「千塔之城」铺开
-import { AFF } from "./data.js?v=140";
-import { W, H, txt, para, bigTxt, rgba, mix, drawMote, glow } from "./ui.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { G, VER } from "./state.js?v=140";
+import { AFF } from "./data.js?v=145";
+import { W, H, txt, para, bigTxt, rgba, mix, drawMote, glow } from "./ui.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { G, VER } from "./state.js?v=145";
 
 export const Landing = {
   enter(p = {}) {

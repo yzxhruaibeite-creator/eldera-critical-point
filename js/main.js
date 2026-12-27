@@ -1,24 +1,28 @@
 // 入口：画布整数缩放、输入分发、场景切换（淡入淡出）、开发参数
-// v0.13 封面「弗雷吉雅王都 · 千塔之城」↔「森之精灵王国 · 世界树都城」轮换 + 序章「异界之魂」+ 第一章「第一份委托 · 灰泉镇」
+// v0.13 封面「弗雷吉亚王都 · 千塔之城」↔「森之精灵王国 · 世界树都城」轮换 + 序章「异界之魂」+ 第一章「第一份委托 · 灰泉镇」
 //      + 第二节「带纹的钉」+ 第三节「迷途之雾」+ 第四节「树海之缚」
-import { loadAssets } from "./assets.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { W, H, txt, useFont } from "./ui.js?v=140";
-import { Cover } from "./cover.js?v=140";
-import { Prologue } from "./prologue.js?v=140";
-import { Landing } from "./landing.js?v=140";
-import { Wild, Hollow, Guild, bindDrawContext } from "./ch0.js?v=140";
-import { Journal } from "./journal.js?v=140";
-import { Ending } from "./ending.js?v=140";
-import { Office, Town, Well, Ending1 } from "./ch1.js?v=140";
-import { C1Town, C1Well, Ending1b } from "./ch1b.js?v=140";
-import { C1Office, C1Mist, C1Grove, C1Inner, Ending1c } from "./ch1c.js?v=140";
-import { C1Court, C1Bridge, C1Dead, C1Oath, C1Carriage, Ending1d } from "./ch1d.js?v=140";
-import { C1Shelter, C1Wall, C1Vault, C1Exit, Ending1e } from "./ch1e.js?v=140";
-import { Rebuttal4 } from "./rebut4.js?v=140";
-import { Rebuttal } from "./rebut.js?v=140";
-import { Battle } from "./battle.js?v=140";
+// v0.17 检查点自动存档（save.js + G.snapshot/restore）+ 对白回看 H / 按住 Ctrl 快进（ui.js Dialog + panels.js）+ 暂停帮助面板 P
+import { loadAssets } from "./assets.js?v=145";
+import { G } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { W, H, txt, useFont, getHistory } from "./ui.js?v=145";
+import { saveInfo, locate, noteSceneEnter, readSave } from "./save.js?v=145";
+import { drawLog, drawPause, LOG_ROWS } from "./panels.js?v=145";
+import { CardNav } from "./endnav.js?v=145";
+import { Cover } from "./cover.js?v=145";
+import { Prologue } from "./prologue.js?v=145";
+import { Landing } from "./landing.js?v=145";
+import { Wild, Hollow, Guild, bindDrawContext } from "./ch0.js?v=145";
+import { Journal } from "./journal.js?v=145";
+import { Ending } from "./ending.js?v=145";
+import { Office, Town, Well, Ending1 } from "./ch1.js?v=145";
+import { C1Town, C1Well, Ending1b } from "./ch1b.js?v=145";
+import { C1Office, C1Mist, C1Grove, C1Inner, Ending1c } from "./ch1c.js?v=145";
+import { C1Court, C1Bridge, C1Dead, C1Oath, C1Carriage, Ending1d } from "./ch1d.js?v=145";
+import { C1Shelter, C1Wall, C1Vault, C1Exit, Ending1e } from "./ch1e.js?v=145";
+import { Rebuttal4 } from "./rebut4.js?v=145";
+import { Rebuttal } from "./rebut.js?v=145";
+import { Battle } from "./battle.js?v=145";
 
 const scenes = {
   cover: Cover, prologue: Prologue, landing: Landing,
@@ -31,6 +35,7 @@ const scenes = {
   c1shelter: C1Shelter, c1wall: C1Wall, c1vault: C1Vault, c1exit: C1Exit, c1end5: Ending1e,
 };
 let cv, ctx, cur = null, pending = null, fade = 0, last = 0;
+let overlay = null;   // 覆盖层：null | { kind: "log", ... } | { kind: "pause", ... }（打开时冻结场景更新与按键）
 let lastErr = "", lastErrAt = 0;
 let errFlash = 0;   // 最近一次异常的时间戳（用于在画面上提示，方便定位）
 
@@ -58,6 +63,8 @@ function resize() {
 }
 
 function setScene(name, params) {
+  // 白名单场景在 enter 之前快照当前 G（dev 模式与封面/手记/战斗/章末卡不写档）
+  if (!G.dev) safe(() => noteSceneEnter(name, params || {}));
   cur = scenes[name];
   G.scene = name;
   G.cur = cur;
@@ -70,23 +77,179 @@ function transition(name, params) {
 }
 G.goto = transition;
 
+// 从检查点恢复：读存档 → 用快照还原 G → 淡入淡出切回保存时的场景（enter 参数一并保存）
+function continueFromSave() {
+  const rec = readSave();
+  if (!rec || !scenes[rec.scene]) return false;
+  if (!G.restore(rec.g)) return false;
+  Snd.stopBgm();
+  Snd.ambient(false);
+  G.goto(rec.scene, rec.params || {});
+  return true;
+}
+
+// 当前打开中的对白（场景把 Dialog 挂在 this.dlg 或 this.bye；战斗/序章告别用同一个类）
+function liveDialog() {
+  if (!cur) return null;
+  for (const k of ["dlg", "bye"]) {
+    const d = cur[k];
+    if (d && d.open && d.pages) return d;
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- 覆盖层：对白回看 / 暂停帮助
+const pauseNav = new CardNav([
+  { id: "resume", label: "继续", kind: "primary", run: () => { closeOverlay(); } },
+  { id: "restore", label: "回存档点", kind: "ghost", run: () => { restoreFromPause(); } },
+  { id: "cover", label: "回封面", kind: "ghost", run: () => { pauseToCover(); } },
+  { id: "mute", label: "静音：关", kind: "ghost", keep: true, run: () => { Snd.toggleMute(); } },
+]);
+
+function canOverlay() { return !!cur && !pending && fade < 0.3; }
+
+function openPause() {
+  if (overlay || !canOverlay()) return;
+  overlay = { kind: "pause", t: 0, nav: pauseNav };
+  G.held.clear();
+  pauseNav.reset();
+  Snd.open();
+}
+
+function openLog() {
+  if (overlay || !canOverlay()) return;
+  overlay = { kind: "log", t: 0, scroll: null, lines: null, maxScroll: 0, count: 0, btns: [] };
+  G.held.clear();
+  Snd.open();
+}
+
+function closeOverlay(play = true) {
+  if (!overlay) return;
+  overlay = null;
+  G.held.clear();
+  if (play) Snd.close();
+}
+
+function restoreFromPause() {
+  if (!readSave()) {
+    Snd.fail();
+    pauseNav.locked = false;
+    G.toastMsg("还没有自动存档", 2.2);
+    return;
+  }
+  overlay = null;
+  G.held.clear();
+  if (!continueFromSave()) {
+    Snd.fail();
+    G.toastMsg("存档无法读取", 2.2);
+  }
+}
+
+function pauseToCover() {
+  if (G.scene === "cover") { closeOverlay(); return; }
+  overlay = null;
+  G.held.clear();
+  Snd.stopBgm();
+  Snd.ambient(false);
+  G.reset();
+  G.goto("cover", {});
+}
+
+function overlayKey(k) {
+  if (!overlay) return;
+  if (overlay.kind === "log") {
+    const ov = overlay, max = ov.maxScroll || 0;
+    const s0 = ov.scroll == null ? max : ov.scroll;
+    const step = (d) => {
+      const ns = Math.max(0, Math.min(max, s0 + d));
+      if (ns !== s0) { ov.scroll = ns; Snd.move(); }
+    };
+    if (k === "h" || k === "esc" || k === "enter" || k === "e") closeOverlay();
+    else if (k === "up") step(-1);
+    else if (k === "down") step(1);
+    else if (k === "left") step(-2);
+    else if (k === "right") step(2);
+    else if (k === "pgup") step(-LOG_ROWS);
+    else if (k === "pgdn" || k === "space") step(LOG_ROWS);
+    else if (k === "p") { closeOverlay(false); openPause(); }
+    return;
+  }
+  if (overlay.kind === "pause") {
+    if (k === "esc" || k === "p") { closeOverlay(); return; }
+    if (k === "h") { closeOverlay(false); openLog(); return; }
+    pauseNav.key(k);
+  }
+}
+
+function overlayPointer(type, x, y) {
+  if (!overlay) return;
+  if (overlay.kind === "pause") { pauseNav.pointer(type, x, y); return; }
+  if (overlay.kind === "log" && type === "down") {
+    const ov = overlay;
+    const b = (ov.btns || []).find((q) => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h);
+    if (b) {
+      const max = ov.maxScroll || 0;
+      const s0 = ov.scroll == null ? max : ov.scroll;
+      ov.scroll = Math.max(0, Math.min(max, s0 + (b.id === "up" ? -4 : 4)));
+      Snd.move();
+    } else if (x < 8 || x > 312 || y < 8 || y > 172) {
+      closeOverlay();
+    }
+  }
+}
+
+function pauseInfo() {
+  const info = saveInfo();
+  return { loc: locate(G.scene), save: info ? info.full + " · " + info.time : null };
+}
+
+function drawOverlay(ctx) {
+  if (!overlay) return;
+  if (overlay.kind === "log") drawLog(ctx, overlay, getHistory());
+  else if (overlay.kind === "pause") {
+    const act = pauseNav.actions.find((a) => a.id === "mute");
+    if (act) act.label = "静音：" + (Snd.isMuted() ? "开" : "关");
+    drawPause(ctx, overlay, pauseInfo(), pauseNav);
+  }
+}
+
+function drawFFBadge(ctx) {
+  useFont(ctx);
+  const label = "▶▶ 快进中 · 松开 Ctrl 停止";
+  const w = Math.ceil(ctx.measureText(label).width) + 12;
+  const x = Math.min(W - w - 6, Math.round((W - w) / 2) + 14), y = 89;   // 让开左侧半身像（x 8..76）与顶栏
+  ctx.fillStyle = "rgba(8,6,18,0.78)";
+  ctx.fillRect(x, y, w, 16);
+  ctx.fillStyle = "rgba(255,217,138,0.42)";
+  ctx.fillRect(x, y + 15, w, 1);
+  txt(ctx, label, W / 2, y + 2, "#ffe2a6", "center");
+}
+
 const KEYMAP = {
   ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
   KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right",
   Enter: "enter", Space: "enter", KeyE: "e", Tab: "tab", Escape: "esc",
   KeyR: "r", KeyM: "m", KeyZ: "enter", KeyX: "esc", KeyN: "n",
-  KeyQ: "q", Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4", Digit5: "5", Digit6: "6",
+  KeyH: "h", KeyP: "p", KeyC: "c", KeyQ: "q",
+  PageUp: "pgup", PageDown: "pgdn",
+  Digit1: "1", Digit2: "2", Digit3: "3", Digit4: "4", Digit5: "5", Digit6: "6",
   KeyJ: "j", KeyK: "k", KeyL: "l", ShiftLeft: "shift", ShiftRight: "shift",
 };
 
 function bindInput() {
   window.addEventListener("keydown", (ev) => {
     Snd.unlock();
+    // Ctrl 本身按住 = 对白快进（帧循环读 G.held）；Ctrl/⌘/Alt 组合键留给浏览器，不触发游戏快捷键
+    if (ev.code === "ControlLeft" || ev.code === "ControlRight") { G.held.add(ev.code); return; }
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const k = KEYMAP[ev.code];
-    if (ev.code === "Tab" || ev.code === "Space" || ev.code.startsWith("Arrow")) ev.preventDefault();
+    if (ev.code === "Tab" || ev.code === "Space" || ev.code.startsWith("Arrow") || ev.code === "PageUp" || ev.code === "PageDown") ev.preventDefault();
     G.held.add(ev.code);
-    if (k === "m") { Snd.toggleMute(); return; }
     if (ev.repeat) return;
+    if (k === "m") { Snd.toggleMute(); return; }
+    if (overlay) { safe(() => overlayKey(k)); return; }
+    if (k === "p") { safe(() => openPause()); return; }
+    if (k === "h") { safe(() => openLog()); return; }
     if (cur && cur.key) safe(() => cur.key(k, ev));
   });
   window.addEventListener("keyup", (ev) => G.held.delete(ev.code));
@@ -98,13 +261,23 @@ function bindInput() {
   };
   cv.addEventListener("pointermove", (ev) => {
     const p = toGame(ev);
+    if (overlay) { safe(() => overlayPointer("move", p.x, p.y)); return; }
     if (cur && cur.pointer) safe(() => cur.pointer("move", p.x, p.y));
   });
   cv.addEventListener("pointerdown", (ev) => {
     Snd.unlock();
     const p = toGame(ev);
-    if (cur && cur.pointer) safe(() => cur.pointer(ev.button === 2 ? "right" : "down", p.x, p.y));
+    const type = ev.button === 2 ? "right" : "down";
+    if (overlay) { safe(() => overlayPointer(type, p.x, p.y)); return; }
+    if (cur && cur.pointer) safe(() => cur.pointer(type, p.x, p.y));
   });
+  cv.addEventListener("wheel", (ev) => {
+    if (!overlay || overlay.kind !== "log") return;
+    ev.preventDefault();
+    const ov = overlay, max = ov.maxScroll || 0;
+    const s0 = ov.scroll == null ? max : ov.scroll;
+    ov.scroll = Math.max(0, Math.min(max, s0 + (ev.deltaY > 0 ? 2 : -2)));
+  }, { passive: false });
   cv.addEventListener("contextmenu", (ev) => ev.preventDefault());
 }
 
@@ -166,7 +339,12 @@ function frame(now) {
   // 兜底：万一黑幕因异常停在 1，强制散开，避免“黑屏没法操作”
   if (!pending && fade >= 1) fade = 0.999;
 
-  if (cur && cur.update) safe(() => cur.update(dt));
+  // 覆盖层打开时冻结场景（对白、计时、潜行巡逻都停住）；对白快进只在非覆盖层且按住 Ctrl 时生效
+  const ctrlHeld = G.held.has("ControlLeft") || G.held.has("ControlRight");
+  const dlgNow = liveDialog();
+  if (dlgNow) dlgNow.ff = ctrlHeld && !overlay;
+  if (overlay) overlay.t += dt;
+  else if (cur && cur.update) safe(() => cur.update(dt));
   if (G.toast) {
     G.toast.t += dt;
     if (G.toast.t >= G.toast.dur) G.toast = null;
@@ -183,6 +361,8 @@ function frame(now) {
     ctx.restore();
   }
   ctx.globalAlpha = 1;
+  if (overlay) safe(() => drawOverlay(ctx));
+  else if (dlgNow && dlgNow.open && dlgNow.ff) drawFFBadge(ctx);
   drawToast();
   drawErrBar(now);
   if (fade > 0.004) {
@@ -405,6 +585,11 @@ async function boot() {
   } catch (e) {}
   bindInput();
   window.__G = G;
+  window.__Snd = Snd;
+  G.continueSaved = continueFromSave;   // 封面「继续上次」/ 暂停「回存档点」调用
+  G.saveInfo = saveInfo;
+  G.getOverlay = () => overlay;         // 测试 / 调试用
+  G.history = getHistory;
   const q = new URLSearchParams(location.search);
   if (q.get("mute") === "1") Snd.setMuted(true);
   last = performance.now();

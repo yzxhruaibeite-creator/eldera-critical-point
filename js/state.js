@@ -1,6 +1,9 @@
 // 全局状态（v0.13 封面五档 + 序章「异界之魂」+ 第一章「第一份委托 · 灰泉镇」+ 第二节「带纹的钉」+ 第三节「迷途之雾」+ 第四节「树海之缚」；跨场景共享）
 // v0.14 封面章节入口六档（新增第一章终幕「根下的星」）+ 终幕状态 s1e
-export const VER = "v0.14.0";   // 版本号：同时用于模块缓存破坏（index.html / import 查询串）
+// v0.15 章末卡底部按钮条：继续下一节 / 重走本节 / 回封面（endnav.js）
+// v0.16 对白半身像扩展到芙蕾雅；对话页 ex 字段 ≈20% 用 8 表情差分，其余（≥80%）用初始表情
+// v0.17 检查点自动存档（save.js：按场景进入时快照 G，封面「继续上次」恢复）+ snapshot/restore
+export const VER = "v0.18.0";   // 版本号：同时用于模块缓存破坏（index.html / import 查询串）
 const FRESH_FLAGS = () => ({
   feigned: false,        // 荒野装死观察完成
   lured: false,          // 已用地形引开大半魔物
@@ -134,6 +137,41 @@ export const FRESH_S1E = () => ({
   flags: FRESH_S1E_FLAGS(),
 });
 
+// ---------------------------------------------------------------- 快照编解码（内部）
+function encState(v) {
+  if (v instanceof Set) return { __set: [...v] };
+  if (Array.isArray(v)) return v.map(encState);
+  if (v && typeof v === "object") {
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = encState(v[k]);
+    return o;
+  }
+  return v;
+}
+function decState(v) {
+  if (Array.isArray(v)) return v.map(decState);
+  if (v && typeof v === "object") {
+    if (Array.isArray(v.__set)) return new Set(v.__set);
+    const o = {};
+    for (const k of Object.keys(v)) o[k] = decState(v[k]);
+    return o;
+  }
+  return v;
+}
+// 以 fresh 为骨架合并一份存档块：Set/数组/数字/字符串/布尔逐项校验类型，flags 单独合并
+function mergeState(fresh, got, flagsFn) {
+  if (!got || typeof got !== "object") return fresh;
+  for (const k of Object.keys(fresh)) {
+    if (k === "flags" || !(k in got)) continue;
+    const dv = fresh[k], gv = got[k];
+    if (dv instanceof Set) { if (gv instanceof Set) fresh[k] = gv; }
+    else if (Array.isArray(dv)) { if (Array.isArray(gv)) fresh[k] = gv; }
+    else if (typeof dv === typeof gv) fresh[k] = gv;
+  }
+  if (flagsFn) fresh.flags = Object.assign(flagsFn(), (got.flags && typeof got.flags === "object") ? got.flags : {});
+  return fresh;
+}
+
 export const G = {
   chosen: null,            // 选中的法则亲和下标 0..19
   flags: FRESH_FLAGS(),
@@ -163,6 +201,36 @@ export const G = {
     this.flash = 0;
   },
   toastMsg(text, dur = 2.8) { this.toast = { text, t: 0, dur }; },
+  // 存档快照：把跨场景状态编码成可 JSON 化的普通对象（Set → { __set: [...] }）
+  snapshot() {
+    return encState({
+      chosen: this.chosen, flags: this.flags,
+      s0: this.s0, s1: this.s1, s1b: this.s1b, s1c: this.s1c, s1d: this.s1d, s1e: this.s1e,
+      ch1: this.ch1,
+    });
+  },
+  // 读档：先整份重置，再按默认结构逐字段校验合并（缺字段/类型不对一律退回默认值）
+  restore(data) {
+    this.reset();
+    const d = decState(data);
+    if (!d || typeof d !== "object") return false;
+    if (typeof d.chosen === "number" && d.chosen >= 0 && d.chosen < 20) this.chosen = d.chosen;
+    if (d.flags && typeof d.flags === "object") this.flags = Object.assign(FRESH_FLAGS(), d.flags);
+    this.s0 = mergeState(FRESH_S0(), d.s0, null);
+    this.s1 = mergeState(FRESH_S1(), d.s1, FRESH_S1_FLAGS);
+    this.s1b = mergeState(FRESH_S1B(), d.s1b, FRESH_S1B_FLAGS);
+    this.s1c = mergeState(FRESH_S1C(), d.s1c, FRESH_S1C_FLAGS);
+    this.s1d = mergeState(FRESH_S1D(), d.s1d, FRESH_S1D_FLAGS);
+    this.s1e = mergeState(FRESH_S1E(), d.s1e, FRESH_S1E_FLAGS);
+    if (d.ch1 && typeof d.ch1 === "object") {
+      this.ch1 = {
+        duizheng: typeof d.ch1.duizheng === "number" ? d.ch1.duizheng : 0,
+        battles: Array.isArray(d.ch1.battles) ? d.ch1.battles.filter((x) => typeof x === "string") : [],
+        downs: typeof d.ch1.downs === "number" ? d.ch1.downs : 0,
+      };
+    }
+    return true;
+  },
   // 序章成长：观察点 + 对白 + 净化 + 战斗（只用于结局卡与战斗轻联动）
   progress() {
     const xp = this.s0.seen.size + this.s0.talked.size + this.ch1.battles.length * 2;

@@ -1,11 +1,11 @@
 // 第一章第二节「带纹的钉」· 三轮对质（驳斥奥托）
 // 每轮：奥托说一句 → 先「问一句」（问中破绽=完美对质）→ 出示「推证」（二合一所得）→ 驳倒 → 下一轮
 // 三轮驳完 → 与奥托对战（battle otto）；三轮都问中破绽，战斗开场给敌方「破绽」。
-import { REBUT, CASE1 } from "./story1b.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG } from "./assets.js?v=140";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, box, seal, glow, bigTxt, Dialog, rgba } from "./ui.js?v=140";
+import { REBUT, CASE1 } from "./story1b.js?v=145";
+import { G } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG } from "./assets.js?v=145";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, box, seal, glow, bigTxt, Dialog, rgba } from "./ui.js?v=145";
 
 const PURPLE = "#6a3fa8";
 const GOLD = "#ffd98a";

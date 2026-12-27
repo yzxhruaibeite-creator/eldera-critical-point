@@ -1,11 +1,12 @@
 // 第一章第三节「迷途之雾」场景运行器：咨询所 → 精灵边境·迷途之雾 → 树海林缘·守雾人的树屋 → 世界树内圈 → 第三节章末卡
 // 沿用探索模板（行走、观察点、NPC、Tab 手记往返、底栏提示、点击目标自动走过去）。
-import { CASE3, ENDING1C } from "./story1c.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG, drawNpc } from "./assets.js?v=140";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=140";
-import { drawHero } from "./ch0.js?v=140";
+import { CASE3, ENDING1C } from "./story1c.js?v=145";
+import { G, FRESH_S1D } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG, drawNpc } from "./assets.js?v=145";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
+import { drawHero } from "./ch0.js?v=145";
+import { CardNav } from "./endnav.js?v=145";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const REC_TOTAL = 9;                         // 记事 9 条（JOURNAL3.records）
@@ -32,7 +33,7 @@ function strip(c, text, right = "Tab 手记") {
     txt(c, "[ E ] " + text, 8, 168, "#ffe2a6");
     txt(c, right, 312, 168, "#9c8dbb", "right");
   } else {
-    txt(c, "WASD 行走 · E 交互 · Tab 手记 · M 静音", 8, 168, "#9c8dbb");
+    txt(c, "WASD 行走 · E 交互 · Tab 手记 · P 帮助", 8, 168, "#9c8dbb");
   }
 }
 
@@ -593,33 +594,40 @@ function rule(c, y) {
   c.fillStyle = "rgba(42,36,48,0.15)"; c.fillRect(36, y + 2, 248, 1);
 }
 
+const endNav = new CardNav([
+  { id: "next", label: "继续下一节 · 第四节", kind: "primary", run: () => {
+    G.s1d = FRESH_S1D();
+    G.goto("c1court", {});
+  } },
+  { id: "replay", label: "重走本节", kind: "ghost", run: () => {
+    G.goto("c1inner", { keep: true });
+  } },
+  { id: "cover", label: "回封面", kind: "ghost", run: () => {
+    G.reset();
+    Snd.ambient(false);
+    G.goto("cover", {});
+  } },
+]);
+
 export const Ending1c = {
   enter() {
     Snd.stopBgm();
     Snd.ambient(false);
     Snd.star();
+    endNav.reset();
   },
   key(k) {
-    if (k === "r") {
-      G.reset();
-      Snd.ambient(false);
-      G.goto("cover", {});
-    } else if (k === "enter" || k === "e") {
-      Snd.ok();
-      G.goto("c1inner", { keep: true });
-    }
+    endNav.key(k);
   },
-  pointer(type) {
-    if (type !== "down") return;
-    Snd.ok();
-    G.goto("c1inner", { keep: true });
+  pointer(type, x, y) {
+    endNav.pointer(type, x, y);
   },
   draw(c) {
     c.drawImage(IMG.paper, 0, 0);
     bigTxt(c, ENDING1C.big, 160, 0, INK, 2);
-    rule(c, 27);
+    rule(c, 26);
     const LX = 14, VX = 62;
-    const RY = [32, 45, 58, 71, 84, 97];
+    const RY = [29, 41, 53, 65, 77, 89];
 
     txt(c, "落点", LX, RY[0], INK3);
     txt(c, "咨询所 → 迷途之雾 → 树海 → 世界树内圈", VX, RY[0], INK);
@@ -639,14 +647,11 @@ export const Ending1c = {
     txt(c, "疑云", LX, RY[5], INK3);
     txt(c, "树卫堵门 · 乌然一行成最大嫌疑人", VX, RY[5], INK2);
 
-    rule(c, 110);
+    rule(c, 102);
     const cl = wrap(c, ENDING1C.conclusion, 284).slice(0, 2);
-    cl.forEach((ln, i) => txt(c, ln, 18, 114 + i * 13, RED));
-    let y = 114 + cl.length * 13;
+    cl.forEach((ln, i) => txt(c, ln, 18, 104 + i * 12, RED));
     const cs = wrap(c, ENDING1C.closing, 284).slice(0, 2);
-    cs.forEach((ln, i) => txt(c, ln, 18, y + i * 13, INK));
-    y += cs.length * 13;
-    txt(c, ENDING1C.next, 18, y + 1, INK3);
-    txt(c, ENDING1C.hint, 160, 170, INK3, "center");
+    cs.forEach((ln, i) => txt(c, ln, 18, 104 + cl.length * 12 + i * 12, INK));
+    endNav.draw(c);
   },
 };

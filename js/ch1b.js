@@ -1,11 +1,12 @@
 // 第一章第二节「带纹的钉」场景运行器：二更 · 灰泉镇 / 泉眼井底（二下）/ 第二节章末卡
 // 沿用第一章探索模板（行走、观察点、NPC、Tab 手记往返、底栏提示、点击目标自动走过去）。
-import { CASE1, ENDING1B } from "./story1b.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG, drawNpc } from "./assets.js?v=140";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=140";
-import { drawHero } from "./ch0.js?v=140";
+import { CASE1, ENDING1B } from "./story1b.js?v=145";
+import { G, FRESH_S1C } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG, drawNpc } from "./assets.js?v=145";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
+import { drawHero } from "./ch0.js?v=145";
+import { CardNav } from "./endnav.js?v=145";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const EV_TOTAL = CASE1.evidence.length;       // 6
@@ -33,7 +34,7 @@ function strip(c, text, right = "Tab 手记") {
     txt(c, "[ E ] " + text, 8, 168, "#ffe2a6");
     txt(c, right, 312, 168, "#9c8dbb", "right");
   } else {
-    txt(c, "WASD 行走 · E 交互 · Tab 手记 · M 静音", 8, 168, "#9c8dbb");
+    txt(c, "WASD 行走 · E 交互 · Tab 手记 · P 帮助", 8, 168, "#9c8dbb");
   }
 }
 
@@ -411,33 +412,40 @@ function rule(c, y) {
   c.fillStyle = "rgba(42,36,48,0.15)"; c.fillRect(36, y + 2, 248, 1);
 }
 
+const endNav = new CardNav([
+  { id: "next", label: "继续下一节 · 第三节", kind: "primary", run: () => {
+    G.s1c = FRESH_S1C();
+    G.goto("c1off", {});
+  } },
+  { id: "replay", label: "重走本节", kind: "ghost", run: () => {
+    G.goto("c1town", { keep: true });
+  } },
+  { id: "cover", label: "回封面", kind: "ghost", run: () => {
+    G.reset();
+    Snd.ambient(false);
+    G.goto("cover", {});
+  } },
+]);
+
 export const Ending1b = {
   enter() {
     Snd.stopBgm();
     Snd.ambient(false);
     Snd.star();
+    endNav.reset();
   },
   key(k) {
-    if (k === "r") {
-      G.reset();
-      Snd.ambient(false);
-      G.goto("cover", {});
-    } else if (k === "enter" || k === "e") {
-      Snd.ok();
-      G.goto("c1town", { keep: true });
-    }
+    endNav.key(k);
   },
-  pointer(type) {
-    if (type !== "down") return;
-    Snd.ok();
-    G.goto("c1town", { keep: true });
+  pointer(type, x, y) {
+    endNav.pointer(type, x, y);
   },
   draw(c) {
     c.drawImage(IMG.paper, 0, 0);
     bigTxt(c, ENDING1B.big, 160, 2, INK, 2);
-    rule(c, 30);
+    rule(c, 29);
     const LX = 14, VX = 72;
-    const RY = [33, 48, 63, 78, 93];
+    const RY = [32, 44, 56, 68, 80];
     const s = G.s1b;
 
     txt(c, "落点", LX, RY[0], INK3);
@@ -455,12 +463,12 @@ export const Ending1b = {
     txt(c, "来客", LX, RY[4], INK3);
     txt(c, "世界之根 · 点名调查「迷途之雾」", VX, RY[4], INK2);
 
-    rule(c, 108);
+    rule(c, 95);
     const cl = wrap(c, ENDING1B.conclusion, 284).slice(0, 2);
-    cl.forEach((ln, i) => txt(c, ln, 18, 111 + i * 13, RED));
-    const y0 = 111 + cl.length * 13;
-    txt(c, ENDING1B.closing, 18, y0 + 1, INK);
-    txt(c, ENDING1B.next, 18, y0 + 16, INK3);
-    txt(c, ENDING1B.hint, 160, y0 + 29, INK3, "center");
+    cl.forEach((ln, i) => txt(c, ln, 18, 98 + i * 12, RED));
+    const y0 = 98 + cl.length * 12;
+    txt(c, ENDING1B.closing, 18, y0, INK);
+    txt(c, ENDING1B.next, 18, y0 + 13, INK3);
+    endNav.draw(c);
   },
 };

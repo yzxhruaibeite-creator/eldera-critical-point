@@ -1,10 +1,12 @@
 // 序章结局卡：异界之魂 · 完
-import { AFF } from "./data.js?v=140";
-import { ENDING0, JOURNAL0 } from "./story0.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG } from "./assets.js?v=140";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow } from "./ui.js?v=140";
+// 底部按钮：继续下一节 · 第一章（Enter / 点击）｜ 回封面（R）
+import { AFF } from "./data.js?v=145";
+import { ENDING0, JOURNAL0 } from "./story0.js?v=145";
+import { G, FRESH_S1 } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG } from "./assets.js?v=145";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, bigTxt, glow } from "./ui.js?v=145";
+import { CardNav } from "./endnav.js?v=145";
 
 const AFF_NAMES = ["露米娜", "翁布拉", "奥雷利安", "塞勒涅", "伊格尼斯", "泽菲拉", "泰拉", "泰坦尼亚", "奈罗", "菲尼克斯",
   "利维坦", "奎扎尔", "卡奥斯", "世界树之血", "龙语聆听", "空白魔纹", "信仰容器", "英灵共感", "门之适性", "双魂回响"];
@@ -14,33 +16,37 @@ function rule(ctx, y) {
   ctx.fillStyle = "rgba(42,36,48,0.15)"; ctx.fillRect(36, y + 2, 248, 1);
 }
 
+const nav = new CardNav([
+  { id: "next", label: "继续下一节 · 第一章", kind: "primary", run: () => {
+    G.s1 = FRESH_S1();
+    G.goto("office", {});
+  } },
+  { id: "cover", label: "回封面", kind: "ghost", run: () => {
+    G.reset();
+    Snd.ambient(false);
+    G.goto("cover", {});
+  } },
+]);
+
 export const Ending = {
   enter() {
     Snd.stopBgm();
     Snd.ambient(false);
     Snd.star();
+    nav.reset();
   },
   key(k) {
-    if (k === "r") {
-      G.reset();
-      Snd.ambient(false);
-      G.goto("cover", {});
-    } else if (k === "enter" || k === "e") {
-      Snd.ok();
-      G.goto("office", {});
-    }
+    nav.key(k);
   },
-  pointer(type) {
-    if (type !== "down") return;
-    Snd.ok();
-    G.goto("office", {});
+  pointer(type, x, y) {
+    nav.pointer(type, x, y);
   },
   draw(ctx) {
     ctx.drawImage(IMG.paper, 0, 0);
-    bigTxt(ctx, ENDING0.big, 160, 3, INK, 2);
-    rule(ctx, 31);
+    bigTxt(ctx, ENDING0.big, 160, 2, INK, 2);
+    rule(ctx, 29);
     const LX = 14, VX = 84, RX = 314;
-    const RY = [34, 48, 62, 76, 90, 104, 118];
+    const RY = [32, 45, 58, 71, 84, 97, 110];
 
     const a = AFF[G.chosen ?? 0];
     txt(ctx, "法则亲和", LX, RY[0], INK3);
@@ -67,10 +73,9 @@ export const Ending = {
     txt(ctx, "手记", LX, RY[6], INK3);
     txt(ctx, "观察 " + G.s0.seen.size + "/" + JOURNAL0.records.length + " · 对白 " + G.s0.talked.size + "/3", VX, RY[6], INK2);
 
-    ctx.fillStyle = "rgba(42,36,48,0.25)"; ctx.fillRect(18, 132, 284, 1);
-    const cl = wrap(ctx, ENDING0.closing, 284);
-    txt(ctx, cl[0] || "", 18, 137, INK);
-    txt(ctx, "下一段：第一章 · 第一份委托（灰泉镇）", 18, 152, INK3);
-    txt(ctx, ENDING0.hint, 160, 167, INK3, "center");
+    ctx.fillStyle = "rgba(42,36,48,0.25)"; ctx.fillRect(18, 126, 284, 1);
+    const cl = wrap(ctx, ENDING0.closing, 284).slice(0, 2);
+    cl.forEach((ln, i) => txt(ctx, ln, 18, 129 + i * 13, INK));
+    nav.draw(ctx);
   },
 };

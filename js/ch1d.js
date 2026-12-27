@@ -1,12 +1,13 @@
 // 第一章第四节「树海之缚」场景运行器
 // 长地图滚动探索：验誓庭（根庭 840px）→ 根桥驿道（900px）→ 枯林 · 记岁丘（900px）
 // → 验誓台 · 树心镜（特写：芙蕾雅以血验誓）→ 归途马车（芙蕾雅讲世界形势 · 两人猜世界之根）→ 第四节章末卡
-import { CASE4, ENDING1D } from "./story1d.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG, drawNpc } from "./assets.js?v=140";
-import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=140";
-import { drawHero } from "./ch0.js?v=140";
+import { CASE4, ENDING1D } from "./story1d.js?v=145";
+import { G, FRESH_S1E } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG, drawNpc } from "./assets.js?v=145";
+import { W, H, INK, INK2, INK3, RED, txt, wrap, box, bigTxt, glow, tri, Dialog, rgba } from "./ui.js?v=145";
+import { drawHero } from "./ch0.js?v=145";
+import { CardNav } from "./endnav.js?v=145";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 const EV_TOTAL = 9, DER_TOTAL = 6;
@@ -35,7 +36,7 @@ function strip(c, text, right = "Tab 手记") {
     txt(c, "[ E ] " + text, 8, 168, "#ffe2a6");
     txt(c, right, 312, 168, "#9c8dbb", "right");
   } else {
-    txt(c, "WASD 行走 · E 交互 · Tab 手记 · M 静音", 8, 168, "#9c8dbb");
+    txt(c, "WASD 行走 · E 交互 · Tab 手记 · P 帮助", 8, 168, "#9c8dbb");
   }
 }
 
@@ -783,33 +784,40 @@ function rule(c, y) {
   c.fillStyle = "rgba(42,36,48,0.15)"; c.fillRect(36, y + 2, 248, 1);
 }
 
+const endNav = new CardNav([
+  { id: "next", label: "继续下一节 · 终幕", kind: "primary", run: () => {
+    G.s1e = FRESH_S1E();
+    G.goto("c1shelter", {});
+  } },
+  { id: "replay", label: "重走本节", kind: "ghost", run: () => {
+    G.goto("c1carriage", { keep: true });
+  } },
+  { id: "cover", label: "回封面", kind: "ghost", run: () => {
+    G.reset();
+    Snd.ambient(false);
+    G.goto("cover", {});
+  } },
+]);
+
 export const Ending1d = {
   enter() {
     Snd.stopBgm();
     Snd.ambient(false);
     Snd.star();
+    endNav.reset();
   },
   key(k) {
-    if (k === "r") {
-      G.reset();
-      Snd.ambient(false);
-      G.goto("cover", {});
-    } else if (k === "enter" || k === "e") {
-      Snd.ok();
-      G.goto("c1carriage", { keep: true });
-    }
+    endNav.key(k);
   },
-  pointer(type) {
-    if (type !== "down") return;
-    Snd.ok();
-    G.goto("c1carriage", { keep: true });
+  pointer(type, x, y) {
+    endNav.pointer(type, x, y);
   },
   draw(c) {
     c.drawImage(IMG.paper, 0, 0);
     bigTxt(c, ENDING1D.big, 160, 0, INK, 2);
     rule(c, 26);
     const LX = 14, VX = 62;
-    const RY = [31, 44, 57, 70, 83, 96];
+    const RY = [29, 41, 53, 65, 77, 89];
     const s = G.s1d;
 
     txt(c, "落点", LX, RY[0], INK3);
@@ -830,14 +838,14 @@ export const Ending1d = {
     txt(c, "归途", LX, RY[5], INK3);
     txt(c, "世界形势 · 临界点暗线 · 猜世界之根", VX, RY[5], INK2);
 
-    rule(c, 110);
+    rule(c, 102);
     const cl = wrap(c, ENDING1D.conclusion, 284).slice(0, 2);
-    cl.forEach((ln, i) => txt(c, ln, 18, 113 + i * 13, RED));
-    let y = 113 + cl.length * 13;
+    cl.forEach((ln, i) => txt(c, ln, 18, 104 + i * 12, RED));
+    let y = 104 + cl.length * 12;
     const cs = wrap(c, ENDING1D.closing, 284).slice(0, 1);
-    cs.forEach((ln, i) => txt(c, ln, 18, y + i * 13, INK));
-    y += cs.length * 13;
+    cs.forEach((ln, i) => txt(c, ln, 18, y + 1 + i * 12, INK));
+    y += 1 + cs.length * 12;
     txt(c, ENDING1D.next, 18, y + 1, INK3);
-    txt(c, ENDING1D.hint, 160, 170, INK3, "center");
+    endNav.draw(c);
   },
 };

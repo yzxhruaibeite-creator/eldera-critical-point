@@ -4,16 +4,16 @@
 // 第一章第三节（from = c1off/c1mist/c1grove/c1inner）沿用两页签手记：记事 / 同行·钩子（JOURNAL3 / G.s1c）。
 // 第一章第四节（from = c1court/c1bridge/c1dead/c1oath/c1carriage）进入「案卷」模式（CASE4 / G.s1d）：9 证物 / 6 推证。
 // 第一章终幕（from = c1shelter/c1wall/c1vault/c1exit）沿用同一案卷布局（CASE5 / G.s1e）：6 证物 / 4 推证。
-import { JOURNAL0 } from "./story0.js?v=140";
-import { JOURNAL1 } from "./story1.js?v=140";
-import { CASE1 } from "./story1b.js?v=140";
-import { CASE4 } from "./story1d.js?v=140";
-import { CASE5 } from "./story1e.js?v=140";
-import { JOURNAL3 } from "./story1c.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG } from "./assets.js?v=140";
-import { INK, INK2, INK3, RED, txt, wrap, box, seal, rgba } from "./ui.js?v=140";
+import { JOURNAL0 } from "./story0.js?v=145";
+import { JOURNAL1 } from "./story1.js?v=145";
+import { CASE1 } from "./story1b.js?v=145";
+import { CASE4 } from "./story1d.js?v=145";
+import { CASE5 } from "./story1e.js?v=145";
+import { JOURNAL3 } from "./story1c.js?v=145";
+import { G } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG } from "./assets.js?v=145";
+import { INK, INK2, INK3, RED, txt, wrap, box, seal, rgba } from "./ui.js?v=145";
 
 const AFF_NAMES = ["露米娜", "翁布拉", "奥雷利安", "塞勒涅", "伊格涅斯", "泽菲拉", "泰拉", "泰坦尼亚", "奈罗", "菲尼克斯",
   "利维坦", "奎扎尔", "卡奥斯", "世界树之血", "龙语聆听", "空白魔纹", "信仰容器", "英灵共感", "门之适性", "双魂回响"];

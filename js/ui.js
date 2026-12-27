@@ -1,5 +1,6 @@
 // 绘制与文本工具 + 对话框组件
-import { Snd } from "./audio.js?v=140";
+import { Snd } from "./audio.js?v=145";
+import { IMG } from "./assets.js?v=145";
 
 export const W = 320, H = 180;
 export const INK = "#2a2430", INK2 = "#62565a", INK3 = "#8d8078";
@@ -161,6 +162,39 @@ export function drawMote(ctx, x, y, color, t, r = 3.2, focused = false) {
   }
 }
 
+// 对白气泡左侧半身像：乌然 / 芙蕾雅（game/assets/portrait_{hero,freya}(_ex).png，68×78 原像素 1:1，底边贴框内沿）
+// 默认用「初始表情」底图；对话页带 ex 字段时取 8 表情图集对应帧（帧序 PORTRAIT_EXPR，须与 art/portraits/build_portraits.py 一致）
+const PORTRAIT_X = 8, PORTRAIT_BOTTOM = 174, PORTRAIT_GAP = 6;
+export const PORTRAIT_W = 68, PORTRAIT_H = 78;
+export const PORTRAIT_WHO = {
+  "乌然": { base: "portraitHero", ex: "portraitHeroEx" },
+  "芙蕾雅": { base: "portraitFreya", ex: "portraitFreyaEx" },
+};
+export const PORTRAIT_EXPR = ["polite", "happy", "confused", "wary", "angry", "tired", "breakdown", "fear"];
+// 返回 { img, sx, sw, sh }；无头像角色或素材缺失时返回 null（退回原排版）
+export function portraitOf(who, ex) {
+  const k = PORTRAIT_WHO[who];
+  if (!k) return null;
+  const idx = ex ? PORTRAIT_EXPR.indexOf(ex) : -1;
+  if (idx >= 0) {
+    const s = IMG[k.ex];
+    if (s && s.width) return { img: s, sx: idx * PORTRAIT_W, sw: PORTRAIT_W, sh: PORTRAIT_H };
+  }
+  const b = IMG[k.base];
+  return b && b.width ? { img: b, sx: 0, sw: PORTRAIT_W, sh: PORTRAIT_H } : null;
+}
+function drawPortrait(ctx, p, x, y) {
+  ctx.imageSmoothingEnabled = false;
+  if (p.sx || p.img.width !== p.sw) ctx.drawImage(p.img, p.sx, 0, p.sw, p.sh, x, y, p.sw, p.sh);
+  else ctx.drawImage(p.img, x, y);
+}
+
+// 对白回看历史：最近 HIST_MAX 页（换页时写入，H 回看面板读取；与新开 Dialog 无关，重复说的对白也会留下）
+export const HIST_MAX = 240;
+export const HIST = [];
+export function getHistory() { return HIST; }
+export function clearHistory() { HIST.length = 0; }
+
 // 对话组件
 export class Dialog {
   constructor(pages, opts = {}) {
@@ -171,25 +205,47 @@ export class Dialog {
     this.shown = 0;
     this.t = 0;
     this.chars = this.pages[0].t;
+    this.ff = false;       // 按住 Ctrl 快进：每帧补全并自动翻页（字号速度 40cps 在快进时不再生效）
+    this._ffT = 0;
+    this._logFor = -1;     // 已写入回看历史的页下标
+  }
+  _note() {
+    if (this._logFor === this.i) return;
+    this._logFor = this.i;
+    const pg = this.pages[this.i];
+    if (!pg) return;
+    HIST.push({ who: pg.who || "", t: pg.t });
+    if (HIST.length > HIST_MAX) HIST.splice(0, HIST.length - HIST_MAX);
   }
   setPage(i) {
     this.i = i;
     this.chars = this.pages[i].t;
     this.shown = 0;
     this.t = 0;
+    this._ffT = 0;
+    this._note();
   }
   get done() { return this.shown >= this.chars.length; }
   update(dt) {
     if (!this.open) return;
+    if (this.ff) {
+      // 快进：立刻补全当前页，短暂停留后自动翻页（不发提示音，也不逐字滴答）
+      this.shown = this.chars.length;
+      this.t += dt;
+      this._ffT += dt;
+      if (this._ffT >= 0.05) { this._ffT = 0; this.advance(true); }
+      return;
+    }
+    this._ffT = 0;
     const before = Math.floor(this.shown);
     this.shown = Math.min(this.chars.length, this.shown + dt * this.opts.cps);
     const after = Math.floor(this.shown);
     if (after > before && after % 2 === 0) Snd.tick();
     this.t += dt;
   }
-  advance() {
+  advance(silent = false) {
     if (!this.open) return false;
-    Snd.ok();
+    if (!silent) Snd.ok();
     if (!this.done) { this.shown = this.chars.length; return true; }
     if (this.i < this.pages.length - 1) {
       this.setPage(this.i + 1);
@@ -205,9 +261,13 @@ export class Dialog {
     this.chars = this.pages[this.i].t;
     this.shown = reveal ? this.chars.length : 0;
     this.t = 0;
+    this._ffT = 0;
+    this._logFor = -1;
+    this._note();
   }
   draw(ctx) {
     if (!this.open) return;
+    this._note();
     const pg = this.pages[this.i];
     const visible = pg.t.slice(0, Math.floor(this.shown));
     const bl = Math.sin(this.t * 7) > 0;
@@ -216,28 +276,42 @@ export class Dialog {
       ctx.fillStyle = "rgba(10,8,20,0.45)";
       ctx.fillRect(9, 113, 306, 68);
       box(ctx, 6, 108, 308, 68, PAPER, "#4b3a30", 2, rgba("#8a6c4a", 0.5));
-      if (pg.who) txt(ctx, "◆ " + pg.who, 16, 111, RED);
-      const lines = wrap(ctx, visible, 284);
-      const lh = lines.length > 3 ? 13 : 14;
+      // 乌然 / 芙蕾雅的话：气泡左侧立半身像（初始表情或 ex 表情帧），文字区右移让位；其余角色/旁白保持原排版
+      const portrait = portraitOf(pg.who, pg.ex);
+      const hasP = !!portrait;
+      const tx = hasP ? PORTRAIT_X + portrait.sw + PORTRAIT_GAP : 16;
+      if (hasP) drawPortrait(ctx, portrait, PORTRAIT_X, PORTRAIT_BOTTOM - portrait.sh);
+      if (pg.who) txt(ctx, "◆ " + pg.who, tx, 111, RED);
+      const lines = wrap(ctx, visible, 300 - tx);
+      // 带头像时文字区让窄到 218：4 行页行距压到 12、5 行页（仅芙蕾雅开场自述 1 页）压到 11 并整体上移，刚好不压框底
+      const tight = hasP && lines.length > 3;
+      if (pg.who) txt(ctx, "◆ " + pg.who, tx, tight ? 109 : 111, RED);
+      const lh = tight ? (lines.length > 4 ? 11 : 12) : (lines.length > 3 ? 13 : 14);
+      const ty = tight ? (lines.length > 4 ? 120 : 124) : 127;
       ctx.font = FONT;
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
       ctx.fillStyle = INK;
-      for (let k = 0; k < lines.length; k++) ctx.fillText(lines[k], 16, 127 + k * lh);
+      for (let k = 0; k < lines.length; k++) ctx.fillText(lines[k], tx, ty + k * lh);
       if (bl) tri(ctx, 301, 167, "down", 3.5, RED);
     } else {
-      // 纯白之间：无框，文字直接落在白上
-      let y0 = 124;
+      // 纯白之间：无框，文字直接落在白上；乌然 / 芙蕾雅的话同样在左侧立半身像
+      const portrait = portraitOf(pg.who, pg.ex);
+      let tx0 = 20, y0 = 124;
+      if (portrait) {
+        drawPortrait(ctx, portrait, PORTRAIT_X, PORTRAIT_BOTTOM - portrait.sh);
+        tx0 = PORTRAIT_X + portrait.sw + PORTRAIT_GAP;
+      }
       if (pg.who) {
-        txt(ctx, "◆ " + pg.who, 20, 108, RED);
+        txt(ctx, "◆ " + pg.who, tx0, 108, RED);
         y0 = 125;
       }
-      const lines = wrap(ctx, visible, 282);
+      const lines = wrap(ctx, visible, portrait ? 300 - tx0 : 282);
       ctx.font = FONT;
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
       ctx.fillStyle = pg.who ? INK : INK2;
-      for (let k = 0; k < lines.length; k++) ctx.fillText(lines[k], 20, y0 + k * 14);
+      for (let k = 0; k < lines.length; k++) ctx.fillText(lines[k], tx0, y0 + k * 14);
       if (bl) tri(ctx, 301, 172, "down", 3.5, INK3);
     }
   }

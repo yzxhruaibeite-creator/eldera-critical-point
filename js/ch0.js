@@ -1,10 +1,10 @@
 // 新序章「异界之魂」三处场景运行器：荒野 / 树洞 / 冒险者公会
 // 逻辑 320×180；沿用探索模板（行走、观察点、NPC、Tab 手记往返、底栏提示、点击目标）。
-import { S0 } from "./story0.js?v=140";
-import { G } from "./state.js?v=140";
-import { Snd } from "./audio.js?v=140";
-import { IMG, drawNpc } from "./assets.js?v=140";
-import { W, txt, glow, tri, Dialog, rgba, drawMote } from "./ui.js?v=140";
+import { S0 } from "./story0.js?v=145";
+import { G } from "./state.js?v=145";
+import { Snd } from "./audio.js?v=145";
+import { IMG, drawNpc } from "./assets.js?v=145";
+import { W, txt, glow, tri, Dialog, rgba, drawMote } from "./ui.js?v=145";
 
 const BUBBLE = "rgba(10,8,20,0.72)";
 
@@ -30,7 +30,7 @@ function strip(ctx, text, right = "Tab 手记") {
     txt(ctx, "[ E ] " + text, 8, 168, "#ffe2a6");
     txt(ctx, right, 312, 168, "#9c8dbb", "right");
   } else {
-    txt(ctx, "WASD 行走 · E 交互 · Tab 手记 · M 静音", 8, 168, "#9c8dbb");
+    txt(ctx, "WASD 行走 · E 交互 · Tab 手记 · P 帮助", 8, 168, "#9c8dbb");
   }
 }
 
