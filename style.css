@@ -1,0 +1,31 @@
+@font-face {
+  font-family: "Fusion Pixel 12";
+  src: url("vendor/fusion12/fusion-pixel-12px.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #07060d;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+canvas {
+  display: block;
+  background: #07060d;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  box-shadow: 0 0 0 1px #1d1832, 0 12px 70px rgba(0, 0, 0, 0.65);
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+}
